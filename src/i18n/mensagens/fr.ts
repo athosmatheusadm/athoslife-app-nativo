@@ -1677,6 +1677,7 @@ export const fr: Mensagens = {
       versao: 'Version 1.0',
       termos: 'Conditions d’utilisation',
       politica: 'Politique de confidentialité',
+      noSite: 'Voir la version du site (en anglais, avec le RGPD)',
       suporte: 'Support',
       emBreve: 'Bientôt',
       suporteNota: 'Le canal de support n’est pas encore en ligne.',

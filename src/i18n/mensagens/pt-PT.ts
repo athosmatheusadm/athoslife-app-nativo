@@ -1685,6 +1685,7 @@ export const ptPT = {
       versao: 'Versão 1.0',
       termos: 'Termos de uso',
       politica: 'Política de privacidade',
+      noSite: 'Ver a versão do site (com a lei do teu país)',
       suporte: 'Suporte',
       emBreve: 'Em breve',
       suporteNota: 'O canal de suporte ainda não foi publicado.',

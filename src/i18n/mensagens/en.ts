@@ -1671,6 +1671,7 @@ export const en: Mensagens = {
       versao: 'Version 1.0',
       termos: 'Terms of use',
       politica: 'Privacy policy',
+      noSite: 'See the website version (with your country’s law)',
       suporte: 'Support',
       emBreve: 'Coming soon',
       suporteNota: "The support channel hasn't been published yet.",

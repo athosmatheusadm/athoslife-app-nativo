@@ -1671,6 +1671,7 @@ export const es: Mensagens = {
       versao: 'Versión 1.0',
       termos: 'Términos de uso',
       politica: 'Política de privacidad',
+      noSite: 'Ver la versión del sitio (con la ley de tu país)',
       suporte: 'Soporte',
       emBreve: 'Pronto',
       suporteNota: 'El canal de soporte todavía no está publicado.',

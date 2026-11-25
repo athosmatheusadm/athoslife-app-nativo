@@ -6422,3 +6422,26 @@ termos e política em pt-PT (RGPD) quando o texto de pessoa física sair;
 botões das escolhas do Life ("Pode", "Não precisa") não passam pelo
 conversor; Santos Populares no expositor da Cozinha (hoje Festa Junina é só
 BR) junto com o Natal. Merge do PR #10 antes deste.
+
+## 2026-11-25 — Site em 4 idiomas + privacidade por região (LGPD/RGPD)
+
+- **Site (athoslife.higgsfield.app, repositório do Higgsfield, não este):**
+  início, Privacidade e Excluir conta em pt-BR, pt-PT, en e es. O idioma vem
+  de `?lang=` (o app manda) > cookie `athos_lang` (seletor 🌐 no rodapé) >
+  idioma do navegador > país. Privacidade: pt-BR = LGPD (texto original);
+  pt-PT = RGPD + CNPD + SNS 24; es = RGPD + AEPD + 024 + nota para a
+  Latinoamérica (ARCO etc.); en = GDPR/UK GDPR + ICO + direitos nos EUA.
+  Excluir conta com o caminho certo do app (Perfil → Privacidade e dados →
+  Excluir minha conta). Plano Fundador: R$ 238,80/ano ou R$ 28/mês no Brasil;
+  US$ 100/ano ou US$ 11/mês fora (por país do acesso). Fonte das páginas:
+  `app/site/fonte` + `textos-index.mjs`/`legal.mjs`; `node site/gerar.mjs`
+  gera `src/site/paginas.ts` e falha se sobrar frase sem tradução.
+- **App:** a Política de privacidade ganhou "Ver a versão do site (com a lei
+  do seu país)", que abre `/privacidade?lang=<idioma>` (fr/hi → en).
+
+**Pendências:** advogado revisar as políticas (RGPD: com usuários na UE, um
+responsável fora da UE em regra precisa de representante na UE, art. 27);
+a política dentro do app ainda tem `[RAZÃO SOCIAL]`/`[E-MAIL DE PRIVACIDADE]`
+— alinhar com a do site (pessoa física, suporte.athoslife@gmail.com);
+página de Termos no site; preço em US$ fora do BR conferir com o cadastrado
+na Play Console/RevenueCat.

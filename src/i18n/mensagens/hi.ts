@@ -1678,6 +1678,7 @@ export const hi: Mensagens = {
       versao: 'वर्ज़न 1.0',
       termos: 'उपयोग की शर्तें',
       politica: 'प्राइवेसी पॉलिसी',
+      noSite: 'वेबसाइट वाला वर्ज़न देखें (अंग्रेज़ी में)',
       suporte: 'सपोर्ट',
       emBreve: 'जल्द ही',
       suporteNota: 'सपोर्ट चैनल अभी शुरू नहीं हुआ है।',
