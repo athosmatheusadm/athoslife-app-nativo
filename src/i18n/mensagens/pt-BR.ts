@@ -1559,6 +1559,20 @@ export const ptBR = {
         'Cozinha ATHOS completa + Life-chef (receitas com o que você tem em casa)',
         'Catálogo de treino completo',
       ],
+      comparativo: {
+        titulo: 'Grátis x Premium',
+        gratis: 'Grátis',
+        premium: 'Premium',
+        linhas: [
+          { o: 'Mensagens com o Life', gratis: '5 por dia', premium: '80 por dia' },
+          { o: 'Scanner de comida por foto', gratis: '—', premium: '5 por dia' },
+          { o: 'Receitas do Life-chef', gratis: '1 por semana', premium: '10 por dia' },
+          { o: 'Estimar alimento fora da base', gratis: '1 por semana', premium: '20 por dia' },
+          { o: 'Hábitos acompanhados', gratis: '1', premium: 'Sem limite' },
+          { o: 'Treino e dieta montados pelo Life', gratis: '—', premium: '✓' },
+          { o: 'Cozinha ATHOS e catálogo de treino', gratis: 'Parte', premium: 'Completos' },
+        ],
+      },
       emBreve: 'Assinatura pela Play Store chega em breve — ainda não está pronta pra vender de verdade.',
       avisos: {
         aparelho_ja_usou: 'Este aparelho já usou o teste grátis em outra conta — aqui você segue no plano grátis.',

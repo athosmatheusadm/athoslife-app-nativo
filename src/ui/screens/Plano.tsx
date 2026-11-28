@@ -97,16 +97,24 @@ export function Plano() {
         {!premium && aviso && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-micro text-content-mid">{aviso}</p>}
       </section>
 
+      {/* Paywall (dono, 28/11): o que muda do grátis pro Premium, com os números
+          reais das cotas (limite_ia no banco). A coluna do plano atual fica em destaque. */}
       <section className="mx-5 mt-5">
-        <h2 className="mb-2 text-sm font-bold text-content-hi">{t.inclui}</h2>
-        <ul className="space-y-2">
-          {t.beneficios.map((b) => (
-            <li key={b} className="flex items-start gap-2.5 text-sm text-content-mid">
-              <span className="mt-0.5 flex-none text-brand">✓</span>
-              {b}
-            </li>
+        <h2 className="mb-2 text-sm font-bold text-content-hi">{t.comparativo.titulo}</h2>
+        <div className="overflow-hidden rounded-2xl border border-surface-4 bg-surface-1">
+          <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 bg-surface-2 px-4 py-2.5 text-micro font-bold uppercase tracking-wide">
+            <span className="text-content-low" />
+            <span className={`w-16 text-center ${premium ? 'text-content-low' : 'text-brand'}`}>{t.comparativo.gratis}</span>
+            <span className={`w-20 text-center ${premium ? 'text-brand' : 'text-content-mid'}`}>{t.comparativo.premium}</span>
+          </div>
+          {t.comparativo.linhas.map((l) => (
+            <div key={l.o} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 border-t border-surface-4 px-4 py-2.5 text-sm">
+              <span className="text-content-mid">{l.o}</span>
+              <span className="w-16 text-center text-micro text-content-low">{l.gratis}</span>
+              <span className="w-20 text-center text-micro font-bold text-brand">{l.premium}</span>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
 
       {vende && (

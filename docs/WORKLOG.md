@@ -6517,3 +6517,27 @@ já existe" e `life-personalidade-v2-claude-code.md` (raiz, não commitar).
 cadastrar `ANTHROPIC_API_KEY` (ou trocar a reserva); deploy da `life-push`;
 APK (contador); camadas 3 (agenda) e 4 (medir) e o resto do polimento
 (notificações, dicas de recurso) — ver os documentos do dono.
+
+## 2026-11-28 (noite) — Fechamento da v2, paywall e primeiro AAB
+
+- **v2 (ai-proxy-teste):** tropeço agora oferece saída na hora ("Se a vontade
+  voltar, tem receita leve na Cozinha...") nos 5 idiomas do Life; roteiro de
+  pedido de ajuda pergunta no máximo 1 vez a cada 2 respostas e fecha com
+  plano + ação (lembrete/programar). Rodada 13-40: fome sem pergunta atrás de
+  pergunta, oferece programar o lanche. Dono decidiu: fechar a v2 assim e
+  partir pro lançamento (falta o teste com pessoas).
+- **Paywall (Perfil → Plano):** a lista de benefícios virou tabela "Grátis x
+  Premium" com os números reais do `limite_ia` (chat 5/80, scanner 0/5,
+  Life-chef 1/semana × 10/dia, estimar 1/semana × 20/dia, hábitos 1/sem
+  limite, treino e dieta do Life, Cozinha/catálogo parte × completos).
+  Coluna do plano atual em destaque. 6 idiomas. **Se mudar uma cota no
+  banco, mudar a tabela** (`comparativo` nos dicionários).
+- **AAB:** JDK 21 e Android SDK 36 em `~/android-tools` (WSL); chave de
+  upload em `~/.athoslife-keystore/` (alias `athoslife`, senha em
+  `senha.txt`; cópia para o dono guardar). Script `~/android-tools/gerar-aab.sh`.
+  versionCode 1 / 1.0. Esse AAB vai SEM `VITE_RC_GOOGLE_KEY` (a chave
+  `goog_` só existe depois do app criado na Play + RevenueCat): Plano mostra
+  "em breve" até o próximo AAB.
+- **Bloqueios da Play:** site `athoslife.higgsfield.app` dá 401 (política e
+  exclusão de conta precisam de URL pública); política/termos com
+  `[RAZÃO SOCIAL]`, `[CNPJ]`, `[ENDEREÇO]`, `[E-MAIL DE PRIVACIDADE]`.

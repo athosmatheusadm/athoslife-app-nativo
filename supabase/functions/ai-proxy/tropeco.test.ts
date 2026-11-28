@@ -27,6 +27,6 @@ Deno.test('hora: HH:MM ou 15h; o resto vira null', () => {
 
 Deno.test('acolhimento do tropeço com dias e gatilhos (28/11)', () => {
   const t = TXT_TROPECO['pt-BR']
-  igual(t.acolher(20, ['cansaço', 'tédio']), 'Ei, 20 dias firme é muita coisa, e um tropeço não apaga isso. O que puxou hoje, cansaço ou tédio?')
-  igual(t.acolher(0, []), 'Ei, um tropeço não apaga o caminho. O que puxou hoje?')
+  igual(t.acolher(20, ['cansaço', 'tédio']), 'Ei, 20 dias firme é muita coisa, e um tropeço não apaga isso. O que puxou hoje, cansaço ou tédio? Se a vontade voltar, tem receita leve na Cozinha que mata ela sem te derrubar.')
+  igual(t.acolher(0, []), 'Ei, um tropeço não apaga o caminho. O que puxou hoje? Se a vontade voltar, tem receita leve na Cozinha que mata ela sem te derrubar.')
 })

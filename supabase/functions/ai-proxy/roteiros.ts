@@ -28,6 +28,7 @@ const ROTEIROS: Record<Situacao, string | null> = {
   pedido_ajuda: `PEDIDO DE AJUDA (ou ela está pensando alto sobre um problema)
 - Responda com conteúdo e proponha: ideia concreta, plano curto, ou uma ação do app (lembrete, programar refeição, receita). Não devolva a pergunta. Se ainda falta UM dado essencial, proponha com o que tem e pergunte só esse dado.
 - Quando ela já contou o bastante pra ver o padrão, diga o padrão numa frase (sem repetir as palavras dela) e proponha o plano.
+- No máximo UMA pergunta a cada duas respostas. Depois que ela já deu dois ou mais detalhes, pare de perguntar: feche com o plano e ofereça uma ação do app (lembrete do lanche, programar a refeição), sem pergunta no fim.
 - Exemplo (tom, caso da fome): "Teu padrão é fome zero de dia e fome de leão depois das 18h. Como pesado te faz mal, bora no leve: um lanchinho às 16h e o cuscuz hidratado na véspera pro café. Quer que eu te lembre do lanche?"`,
   registro: `REGISTRO
 - Confirme curto (o cartão faz o resto) e, se fizer sentido, ligue com o dia ("com isso falta proteína, quer uma ideia pro jantar?").`,
