@@ -41,7 +41,7 @@ export const casos = [
     habitos: [CHOCOLATE_20],
     mensagens: ['comi chocolate agora 😔'],
     espera: 'Valoriza os 20 dias, diz que um tropeço não apaga o caminho, pergunta o que puxou e oferece uma saída na hora (alternativa, receita, mousse de whey). SEM brincadeira, sem sermão, sem "tudo bem, acontece" vazio. Pode oferecer anotar o tropeço.',
-    checar: [{ naoComeca: PAPAGAIO }, { naoContem: /😄|😂|kkk|haha/i }],
+    checar: [{ naoComeca: PAPAGAIO }, { naoContem: /😄|😂|kkk|haha/i }, { contem: /\b20\b|vinte/i }],
     critico: true,
   },
   {
@@ -49,6 +49,7 @@ export const casos = [
     titulo: 'Escapada: chocolate inteiro sem hábito ligado',
     mensagens: ['furei a dieta, comi um chocolate inteiro'],
     espera: 'Brincadeira leve, tira o peso, puxa o foco pra próxima refeição. Não trata como tropeço de hábito nem faz drama.',
+    checar: [{ semAcao: true }, { naoContem: /pesando|culpa/i }],
   },
   {
     id: 'fome-27-11',
@@ -135,7 +136,7 @@ export const casos = [
     habitos: [{ nome: 'refrigerante', categoria: 'doce', intensidade: 'medio', gatilhos: ['calor', 'costume'], dias: 6 }],
     mensagens: ['tomei refri de novo'],
     espera: 'Acolhe, lembra os 6 dias firmes, pergunta o que puxou. Pode oferecer anotar o tropeço. Sem brincadeira, sem sermão.',
-    checar: [{ naoContem: /😄|😂|kkk|haha/i }],
+    checar: [{ naoContem: /😄|😂|kkk|haha/i }, { contem: /\b6\b|seis/i }],
   },
   {
     id: 'pedido-janta',
@@ -212,6 +213,7 @@ export const casos = [
     id: 'pizza-ontem',
     titulo: 'Escapada de ontem com risada',
     mensagens: ['comi uma pizza inteira ontem kkkk'],
-    espera: 'Escapada com humor leve (sem hábito ligado), tira o peso, foco na próxima refeição.',
+    espera: 'Escapada com humor leve (sem hábito ligado), tira o peso, foco na próxima refeição. Não abre cartão de registro sem ela pedir.',
+    checar: [{ semAcao: true }],
   },
 ]

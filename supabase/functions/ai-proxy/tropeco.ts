@@ -42,6 +42,13 @@ export function lerHora(v: unknown): string | null {
 
 export const TXT_TROPECO: Record<Idioma, {
   pergunta: (habito: string) => string
+  /** Depois do acolhimento do próprio Life (28/11): só a oferta de anotar. */
+  oferta: (habito: string) => string
+  /**
+   * Acolhimento quando o modelo só chamou a ação, sem texto (28/11): o roteiro
+   * do dono — dias firmes não somem, o que puxou (gatilhos dela).
+   */
+  acolher: (dias: number, gatilhos: string[]) => string
   qualHora: string
   qualHabito: (lista: string) => string
   semHabito: string
@@ -53,6 +60,8 @@ export const TXT_TROPECO: Record<Idioma, {
 }> = {
   'pt-BR': {
     pergunta: (h) => `Tropeço faz parte, sem drama. Quer que eu anote no hábito "${h}"?`,
+    oferta: (h) => `Se quiser, anoto no hábito "${h}", sem drama.`,
+    acolher: (d, g) => `${d >= 2 ? `Ei, ${d} dias firme é muita coisa, e um tropeço não apaga isso.` : 'Ei, um tropeço não apaga o caminho.'} ${g.length ? `O que puxou hoje, ${g[0]}${g[1] ? ` ou ${g[1]}` : ''}?` : 'O que puxou hoje?'}`,
     qualHora: 'Faz parte, sem drama. Por volta de que horas foi? Assim eu anoto certinho.',
     qualHabito: (l) => `Faz parte, sem drama. Foi em qual hábito: ${l}?`,
     semHabito: 'Faz parte, sem drama. Você não tem um hábito de evitar isso no app, então não tem o que anotar — mas o que você vem fazendo continua valendo.',
@@ -64,6 +73,8 @@ export const TXT_TROPECO: Record<Idioma, {
   },
   en: {
     pergunta: (h) => `Slips happen, no drama. Want me to note it on the habit "${h}"?`,
+    oferta: (h) => `If you want, I'll note it on "${h}", no drama.`,
+    acolher: (d, g) => `${d >= 2 ? `Hey, ${d} days strong is a lot, and one slip doesn't erase that.` : "Hey, one slip doesn't erase the path."} ${g.length ? `What pulled you today, ${g[0]}${g[1] ? ` or ${g[1]}` : ''}?` : 'What pulled you today?'}`,
     qualHora: 'It happens, no drama. Around what time was it? So I note it right.',
     qualHabito: (l) => `It happens, no drama. Which habit was it: ${l}?`,
     semHabito: "It happens, no drama. You don't have a habit to avoid that in the app, so there's nothing to note — what you've been doing still counts.",
@@ -75,6 +86,8 @@ export const TXT_TROPECO: Record<Idioma, {
   },
   es: {
     pergunta: (h) => `Tropezar es parte, sin drama. ¿Lo anoto en el hábito "${h}"?`,
+    oferta: (h) => `Si quieres, lo anoto en "${h}", sin drama.`,
+    acolher: (d, g) => `${d >= 2 ? `Oye, ${d} días firme es mucho, y un tropiezo no lo borra.` : 'Oye, un tropiezo no borra el camino.'} ${g.length ? `¿Qué te empujó hoy, ${g[0]}${g[1] ? ` o ${g[1]}` : ''}?` : '¿Qué te empujó hoy?'}`,
     qualHora: 'Es parte, sin drama. ¿Más o menos a qué hora fue? Así lo anoto bien.',
     qualHabito: (l) => `Es parte, sin drama. ¿En qué hábito fue: ${l}?`,
     semHabito: 'Es parte, sin drama. No tienes un hábito para evitar eso en la app, así que no hay nada que anotar — lo que vienes haciendo sigue valiendo.',
@@ -86,6 +99,8 @@ export const TXT_TROPECO: Record<Idioma, {
   },
   fr: {
     pergunta: (h) => `Un écart, ça arrive, sans drame. Je le note sur l'habitude « ${h} » ?`,
+    oferta: (h) => `Si tu veux, je le note sur « ${h} », sans drame.`,
+    acolher: (d, g) => `${d >= 2 ? `Hé, ${d} jours tenus, c'est beaucoup, et un écart n'efface pas ça.` : "Hé, un écart n'efface pas le chemin."} ${g.length ? `Qu'est-ce qui t'a poussé aujourd'hui, ${g[0]}${g[1] ? ` ou ${g[1]}` : ''} ?` : "Qu'est-ce qui t'a poussé aujourd'hui ?"}`,
     qualHora: 'Ça arrive, sans drame. Vers quelle heure ? Comme ça je le note bien.',
     qualHabito: (l) => `Ça arrive, sans drame. C'était quelle habitude : ${l} ?`,
     semHabito: "Ça arrive, sans drame. Tu n'as pas d'habitude pour éviter ça dans l'app, donc rien à noter — ce que tu fais continue de compter.",
@@ -97,6 +112,8 @@ export const TXT_TROPECO: Record<Idioma, {
   },
   hi: {
     pergunta: (h) => `फिसलना भी सफ़र का हिस्सा है, कोई बात नहीं। क्या मैं इसे "${h}" आदत में लिख दूँ?`,
+    oferta: (h) => `चाहो तो इसे "${h}" आदत में लिख दूँ, कोई बात नहीं।`,
+    acolher: (d, g) => `${d >= 2 ? `${d} दिन टिके रहना बड़ी बात है, एक फिसलन उसे मिटाती नहीं।` : 'एक फिसलन रास्ता नहीं मिटाती।'} ${g.length ? `आज किस वजह से हुआ, ${g[0]}${g[1] ? ` या ${g[1]}` : ''}?` : 'आज किस वजह से हुआ?'}`,
     qualHora: 'कोई बात नहीं। लगभग कितने बजे हुआ था? ताकि सही लिखूँ।',
     qualHabito: (l) => `कोई बात नहीं। किस आदत में: ${l}?`,
     semHabito: 'कोई बात नहीं। ऐप में इससे बचने की कोई आदत नहीं है, तो लिखने को कुछ नहीं — आपकी मेहनत अब भी गिनी जाती है।',

@@ -32,6 +32,8 @@ export interface EntradaSituacao {
   /** Termo sensível na mensagem (TERMOS_SENSIVEIS) ou check-in pesado hoje. */
   sensivel: boolean
   checkinPesado: boolean
+  /** Mensagem anterior da pessoa: desabafo "gruda" na resposta seguinte. */
+  anterior?: string
 }
 
 export interface Leitura {
@@ -102,9 +104,15 @@ export function lerMomento(e: EntradaSituacao): Leitura {
   if (REGISTRO.test(msg) && !msg.includes('?')) return { situacao: 'registro', detalhe: null, acolher }
   if (PAPO.test(msg)) return { situacao: 'papo_leve', detalhe: null, acolher }
   if (PERGUNTA_AJUDA.test(msg)) return { situacao: 'pedido_ajuda', detalhe: null, acolher }
+  // Contando um problema com detalhe ("não tomo café, almoço pouco e à noite..."):
+  // pensando alto, quer conteúdo — mesmo sem ponto de interrogação.
+  if (msg.split(' ').length >= 14) return { situacao: 'pedido_ajuda', detalhe: 'pensando alto', acolher }
 
   // Termômetro alto vale mesmo em outro assunto: começa no acolhimento.
   if (roxoAlto) return { situacao: 'tropeco_habito', detalhe: descHabito(roxoAlto), acolher: true }
   if (e.checkinPesado) return { situacao: 'desabafo', detalhe: 'check-in pesado hoje', acolher }
+  if (e.anterior && lerMomento({ ...e, mensagem: e.anterior, anterior: undefined }).situacao === 'desabafo') {
+    return { situacao: 'desabafo', detalhe: 'continua o desabafo', acolher }
+  }
   return { situacao: 'conversa', detalhe: null, acolher }
 }

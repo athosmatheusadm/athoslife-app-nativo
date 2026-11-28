@@ -40,10 +40,8 @@ export function lifeOfereceu(ultimaDoLife: string | null | undefined): boolean {
 
 /** Linha do prompt sobre a cota, ou '' (nada a dizer, ou conversa emocional). */
 export function linhaCota(restantes: number | null, emocional: boolean): string {
+  // Sem "hoje a gente tem mais duas mensagens" (dono, 28/11: nada de contador).
   if (restantes === null || emocional) return ''
-  if (restantes === 2) {
-    return '\n\nCOTA DE HOJE: depois desta resposta ela tem mais 2 mensagens hoje. No fim, numa frase natural e leve, diga isso do seu jeito (ex.: "Hoje a gente tem mais duas mensagens; me conta o que é mais importante."). Sem número de plano, sem preço.'
-  }
   if (restantes === 0) {
     return '\n\nÚLTIMA RESPOSTA DE HOJE: esta é a última mensagem dela hoje. Resolva algo concreto agora, nesta resposta (nunca mande procurar um botão ou uma tela), e feche dizendo, numa frase, que amanhã você lembra de onde pararam. Não termine com pergunta.'
   }

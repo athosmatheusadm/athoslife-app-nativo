@@ -830,7 +830,7 @@ const MOD_COMIDA = `COMIDA (a conversa é sobre comida):
   1. Se houver CATÁLOGO DA COZINHA no fim destas instruções e alguma receita dele servir (o tipo que ela quer — doce, salgado ou bebida — e nada da coluna "contém" que ela não possa), diga que tem na Cozinha, pelo nome, e coloque o código no FIM da resposta, ex.: [[R15]] — no máximo 2 códigos; o app mostra o card. Não escreva ingredientes, quantidades nem preparo dela: está no card.
   2. Se nenhuma servir (ou não houver catálogo), dê 1 ou 2 ideias caseiras, cada uma numa frase: nome + do que é feita, sem quantidades nem passo a passo, com kcal aproximada se ajudar. Termine oferecendo montar a receita completa no "Monte sua receita com o Life" e coloque [[CHEF]] no FIM (o app mostra o botão).
   3. Receita completa (ingredientes com quantidade, modo de preparo, passo a passo) NUNCA sai neste chat, nem se a pessoa pedir ou insistir: diga que no "Monte sua receita com o Life" ela sai certinha, com ingredientes, preparo e macros, e coloque [[CHEF]].
-  4. Se for ALERGIA (não intolerância), lembre em poucas palavras de conferir o rótulo dos ingredientes. Se ela pediu ideia de comida, não falou de restrição e o contexto não tem nenhuma, pergunte uma vez, de leve, se tem alguma alergia ou intolerância.
+  4. Se for ALERGIA (não intolerância), lembre em poucas palavras de conferir o rótulo dos ingredientes. Não pergunte de alergia ou intolerância numa ideia rápida; só quando for montar uma receita com ela e o contexto não tiver nenhuma restrição.
   Só use [[R..]] e [[CHEF]] assim; nunca invente código que não está no catálogo.
 - Explicar o que é um suplemento, pra que serve em geral, composição e diferenças entre tipos/marcas — como informação pública.
 ${REGRA_PLANO_BOTAO}
@@ -857,7 +857,7 @@ BOM: "Normal ter dia assim. Foi o corpo ou a cabeça que pesou hoje? Se for só 
 const MOD_HABITOS = `HÁBITOS (a conversa é sobre hábitos):
 - Hábito de EVITAR algo (ex.: doce) e a pessoa pede justamente isso: atenda o pedido, sem sermão e sem negar, e reconheça de leve o esforço uma vez (ex.: "Tá firme há 5 dias no doce — se quiser uma versão mais leve: ..."). Use as alternativas que a tela de Hábitos mostra (no contexto) quando couber. Não repita o hábito como advertência a cada mensagem.
 - Hábitos: use os gatilhos, o horário de risco, a melhor sequência e os tropeços do contexto pra ajudar no momento — tropeço é parte do caminho, nunca fracasso.
-- Ela contou que escorregou num hábito de EVITAR do contexto ("comi um doce agora", "não aguentei e tomei refri"): acolha sem drama nem sermão e chame registrar_tropeco — o app pergunta com um toque se anota. Se foi ontem e ela não disse a hora, pergunte antes. Quando ela só contou o tropeço, não use registrar_alimentos (só se ela pedir pra registrar a comida). Se ela disser "não precisa anotar", não anote.
+- Ela contou que escorregou num hábito de EVITAR do contexto ("comi um doce agora", "não aguentei e tomei refri"): acolha do jeito do roteiro (dias firmes, o que puxou, uma saída) e chame registrar_tropeco — seu texto vai junto com a oferta de anotar e os botões, então não pergunte você se anota. Se foi ontem e ela não disse a hora, pergunte antes. Quando ela só contou o tropeço, não use registrar_alimentos (só se ela pedir pra registrar a comida). Se ela disser "não precisa anotar", não anote.
 - Ela contou que FEZ um hábito de CONSTRUIR do contexto ("li 20 páginas hoje", "meditei agora"): celebre de leve e chame marcar_habito — o app pergunta com um toque antes de marcar.
 EXEMPLO (tom, não copie):
 Ela: "tomei refri de novo" (6 dias firme)
@@ -1486,7 +1486,10 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
     pausadoHoje: ctxDia.pausado,
   })
   // Leitura do momento (28/11): a situação decide o jeito; o assunto, as ferramentas.
-  const leitura = lerMomento({ mensagem, habitos: ctxDia.habitos, sensivel: !!sensivel, checkinPesado: checkinsDia.pesado })
+  const leitura = lerMomento({
+    mensagem, habitos: ctxDia.habitos, sensivel: !!sensivel, checkinPesado: checkinsDia.pesado,
+    anterior: historico.filter((m) => m.autor !== 'life').at(-1)?.texto,
+  })
   if (leitura.situacao === 'tropeco_habito' || leitura.situacao === 'vontade_habito') assuntos.add('habitos')
   const contexto = textoContexto(ctxDia, assuntos)
   const programar = Array.isArray(corpo.recursos) && corpo.recursos.includes('programar')
@@ -1616,7 +1619,13 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
     await registrarSinal(sb, userId, 'fora_tema')
   }
   if (feito) {
-    resposta = feito.resposta
+    // Tropeço (28/11): o acolhimento do Life fica; o servidor só acrescenta a
+    // oferta de anotar (antes a frase pronta apagava o "20 dias não somem").
+    const acolhimento = feito.status !== 'tropeco_proposto' ? ''
+      : resposta && !violaPrescricao(resposta) ? resposta : feito.acolhimento ?? ''
+    resposta = acolhimento && feito.nomeHabito
+      ? `${acolhimento} ${TXT_TROPECO[loc.idioma].oferta(feito.nomeHabito)}`
+      : feito.resposta
     acao = feito.acao
     status = feito.status
     // Aceitou uma receita da Cozinha que o Life sugeriu ("pode colocar no meu
@@ -2580,6 +2589,10 @@ interface ResultadoAcao {
   resposta: string
   acao: AcaoCliente | null
   status: string
+  /** Tropeço proposto: o hábito, pra juntar a oferta ao acolhimento do Life. */
+  nomeHabito?: string
+  /** Tropeço proposto: acolhimento pronto, se o modelo não escreveu nada. */
+  acolhimento?: string
 }
 
 interface ArgsRepetir {
@@ -3222,10 +3235,11 @@ async function proporTropeco(
   const tt = TXT_TROPECO[loc.idioma]
   const { data: perfil } = await sb.from('profiles').select('consentimento_habitos').eq('id', userId).maybeSingle()
   if (perfil?.consentimento_habitos !== true) return { resposta: tt.semHabito, acao: null, status: 'tropeco_sem_consentimento' }
-  const { data } = await sb.from('vicios_user').select('id, nome, categoria').eq('user_id', userId).eq('ativo', true).limit(20)
-  const evitar = ((data ?? []) as HabitoEvitar[]).filter((h) => !ehConstruir(h.categoria))
+  const { data } = await sb.from('vicios_user').select('id, nome, categoria, gatilhos, criado_em, ultima_recaida').eq('user_id', userId).eq('ativo', true).limit(20)
+  const evitar = ((data ?? []) as (HabitoEvitar & { gatilhos: string[] | null; criado_em: string; ultima_recaida: string | null })[])
+    .filter((h) => !ehConstruir(h.categoria))
   if (!evitar.length) return { resposta: tt.semHabito, acao: null, status: 'tropeco_sem_habito' }
-  const habito = acharHabito(texto(a.habito, 60), evitar)
+  const habito = acharHabito(texto(a.habito, 60), evitar) as (typeof evitar)[number] | null
   if (!habito) return { resposta: tt.qualHabito(lista(evitar.map((h) => `"${h.nome}"`), loc.idioma)), acao: null, status: 'tropeco_ambiguo' }
 
   const ontem = normalizar(String(a.dia ?? '')) === 'ontem' || ['yesterday', 'ayer', 'hier'].includes(normalizar(String(a.dia ?? '')))
@@ -3248,6 +3262,11 @@ async function proporTropeco(
     resposta: tt.pergunta(habito.nome),
     acao: { tipo: 'escolha', id, opcoes: [{ valor: 'salvar', rotulo: tt.anotar }, { valor: 'cancelar', rotulo: tt.deixa }] },
     status: 'tropeco_proposto',
+    nomeHabito: habito.nome,
+    acolhimento: tt.acolher(
+      Math.max(Math.floor((Date.now() - Math.max(Date.parse(habito.criado_em), habito.ultima_recaida ? Date.parse(habito.ultima_recaida) : 0)) / 86_400_000), 0),
+      (habito.gatilhos ?? []).map((g) => texto(g, 30)).filter(Boolean).slice(0, 2),
+    ),
   }
 }
 

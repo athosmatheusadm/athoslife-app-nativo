@@ -52,3 +52,9 @@ Deno.test('roxo igual à tela de Hábitos', () => {
   assertEquals(roxoDoHabito(7, true, 2), 28)
   assertEquals(roxoDoHabito(0, false, 0), 0)
 })
+
+Deno.test('pensando alto vira pedido de ajuda; desabafo gruda', () => {
+  assertEquals(ler('Life , eu não tenho tomado café , e meu almoço tá sendo pouquinho , aí chega de noite eu tô com uma fome do caramba').situacao, 'pedido_ajuda')
+  assertEquals(ler('foi com a minha mãe, ela vive me cobrando', [], { anterior: 'briguei em casa e perdi a fome' }).situacao, 'desabafo')
+  assertEquals(ler('foi com a minha mãe, ela vive me cobrando').situacao, 'conversa')
+})

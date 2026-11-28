@@ -95,6 +95,13 @@ async function falar(mensagem) {
 function palavras(t) { return t.trim().split(/\s+/).filter(Boolean).length }
 function conferir(caso, turnos) {
   const falhas = []
+  // Valem pra toda resposta (28/11: lixo "</|assistant|>" e texto saindo duplicado).
+  for (const [i, t] of turnos.entries()) {
+    const txt = (t.resposta ?? '').trim()
+    if (/<\/?\|/.test(txt)) falhas.push(`resposta ${i + 1} com token de controle`)
+    const meio = Math.floor(txt.length / 2)
+    if (txt.length > 40 && txt.slice(0, meio).trim() === txt.slice(meio).trim()) falhas.push(`resposta ${i + 1} duplicada`)
+  }
   for (const c of caso.checar ?? []) {
     const alvo = c.todas ? turnos : turnos.slice(-1)
     for (const [i, t] of alvo.entries()) {

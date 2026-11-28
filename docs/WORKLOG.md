@@ -6470,3 +6470,50 @@ na Play Console/RevenueCat.
 notificações → banco de testes → leitura do momento + roteiros (dono
 prepara a personalidade v2 e a conversa da fome de 27/11) → medir →
 agenda. App é só Android (sem iOS). Push no GitHub ainda sem token.
+
+## 2026-11-28 (tarde) — Life v2 na ai-proxy-teste (branch polimento-life)
+
+Documentos do dono: "Cérebro do Life — as cinco camadas", "Polimento do que
+já existe" e `life-personalidade-v2-claude-code.md` (raiz, não commitar).
+
+- **Banco de testes (camada 5):** `scripts/testar-life.mjs` +
+  `scripts/life-testes/casos.mjs` (26 conversas, checagens automáticas:
+  papagaio, lixo de token, texto duplicado, cartão indevido, CVV, dose...).
+  Conta `qa.claude` (trial até 03/2027, nome "Ana", consentimento de hábitos).
+  Rodadas em `docs/life-testes/rodadas/`; o juiz é o Claude na conversa.
+  Cada rodada gasta ~33 mensagens: zerar `ia_uso_diario` da conta se bater 80.
+- **ai-proxy-teste:** mesma ai-proxy (wrapper com `__ATHOS_TESTE__`), só
+  atende as 3 contas de QA. No ar. Produção (`ai-proxy`) NÃO mudou.
+- **Leitura do momento (camada 1):** `situacao.ts`, por regra (sem IA):
+  tropeço, vontade, escapada, desabafo (gruda na msg seguinte), conquista,
+  pedido de ajuda (inclui "pensando alto", msg longa), registro, papo leve.
+  Roxo alto ou "cedeu hoje" = modo acolhimento em qualquer assunto.
+- **Roteiros (camada 2):** `roteiros.ts`, só o do momento entra no prompt.
+- **Personalidade v2:** PROMPT_BASE em 3 blocos (personalidade com exemplos,
+  cardápio, regras fixas); saíram "reaja primeiro ao que ela disse", "use as
+  palavras dela", PUXAR ASSUNTO. Exemplos por módulo. Plano inteiro pode ser
+  oferecido (marca só com pedido/aceite).
+- **Contexto:** hábitos com intensidade, CEDEU HOJE e roxo % (mesma conta da
+  tela, recaídas de 14 dias).
+- **Tropeço:** acolhimento fica ("Ei, 20 dias firme é muita coisa... O que
+  puxou hoje, cansaço ou tédio? Se quiser, anoto...") + botões; antes a frase
+  pronta apagava. Escapada não abre cartão de registro sozinha.
+- **Correções de robustez (valem pra produção quando publicar):** texto
+  duplicado e tokens `</|assistant|>` limpos (`juntarTexto`/`semEco`);
+  modelo que só pensa e não escreve tenta de novo sem raciocínio antes da
+  reserva (`ia.ts`). **A reserva (Haiku) está SEM `ANTHROPIC_API_KEY` no
+  servidor** — quando o principal falha, o chat dá 502.
+- **Sem contador de mensagens** (dono): Life não diz "mais 2 mensagens";
+  chat não mostra o número (só o aviso quando acabam). Precisa APK.
+- **Push:** evento de hoje/amanhã só se veio combinado antes e não é estado
+  (22/11 "dia bolada" virou "Hoje é o dia! 🍀"). Precisa deploy da life-push.
+- Antes × v2 (juiz): v2 sem papagaio na fome, propõe plano e ação; sono 4h,
+  sem tempo, pular refeições com sinceridade sem virar crise; vontade sem
+  piada e com os 20 dias; escapada sem culpa e sem cartão. Pendente: tropeço
+  ainda sem "saída na hora" (mousse); fome às vezes ainda pergunta demais;
+  respostas da fome ~10 s (antes ~5 s).
+
+**Pendências:** dono aprovar publicar a v2 na `ai-proxy` (depois smoke);
+cadastrar `ANTHROPIC_API_KEY` (ou trocar a reserva); deploy da `life-push`;
+APK (contador); camadas 3 (agenda) e 4 (medir) e o resto do polimento
+(notificações, dicas de recurso) — ver os documentos do dono.

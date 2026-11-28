@@ -18,7 +18,7 @@ Deno.test('oferta do Life: pergunta que oferece algo', () => {
 })
 
 Deno.test('cota: o Life avisa com 2 e fecha a última; nunca no desabafo', () => {
-  ok(linhaCota(2, false).includes('mais 2 mensagens'))
+  ok(linhaCota(2, false) === '') // sem contador (28/11)
   ok(linhaCota(0, false).includes('ÚLTIMA RESPOSTA') && linhaCota(0, false).includes('nunca mande procurar um botão'))
   igual(linhaCota(2, true), '')
   igual(linhaCota(0, true), '')

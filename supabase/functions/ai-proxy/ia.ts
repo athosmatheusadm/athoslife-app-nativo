@@ -140,6 +140,14 @@ export async function chamarIA(
   if (!opc.pularPrincipal) {
     const r = await provedorDe(MODELO)(p, MODELO, Math.round(timeoutMs * 0.6), opc.aoEscrever)
     if (r.ok || r.bloqueado) return r
+    // Respondeu, mas gastou tudo pensando e não escreveu (28/11, conversa longa:
+    // pensou=1424 saiu=0). Tenta de novo sem raciocínio antes da reserva.
+    const sobra = timeoutMs - (Date.now() - t0)
+    if (p.pensar && r.uso && (r.uso.raciocinio ?? 0) > 0 && sobra > 5_000) {
+      console.warn('[ia]', MODELO, 'só pensou — de novo sem raciocínio')
+      const r2 = await provedorDe(MODELO)({ ...p, pensar: false }, MODELO, Math.round(sobra * 0.7), opc.aoEscrever)
+      if (r2.ok || r2.bloqueado) return { ...r2, tokens: r2.tokens + r.tokens, custo: r2.custo + r.custo }
+    }
     console.warn('[ia]', MODELO, 'falhou — usando', MODELO_RESERVA)
   }
   const resto = Math.max(timeoutMs - (Date.now() - t0), Math.min(timeoutMs, 4_000))

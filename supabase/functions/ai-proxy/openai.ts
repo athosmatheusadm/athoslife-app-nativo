@@ -84,22 +84,64 @@ interface RespostaOpenAI {
   }
 }
 
+// Token de controle do modelo vazando no texto (28/11: "monta uma dieta" voltou
+// com centenas de "</|assistant|>" e a marca [[MONTAR_DIETA]] no fim). Tira os
+// tokens e mantém o resto (a marca inclusive).
+const TOKEN_CONTROLE = /<\/?\|[a-z_]*\|?>?|<\|/gi
+
+/**
+ * Junta os pedaços de texto da resposta. O modelo às vezes manda a mesma
+ * mensagem duas vezes (comentário + resposta final, ou dois blocos iguais) e a
+ * resposta saía duplicada (28/11): pedaço repetido entra uma vez só.
+ */
+/** O mesmo texto duas vezes seguidas no mesmo bloco ("X  X") vira um só. */
+export function semEco(t: string): string {
+  const x = t.trim()
+  for (let meio = Math.floor(x.length / 2) - 3; meio <= Math.ceil(x.length / 2) + 3; meio++) {
+    if (meio <= 0 || meio >= x.length) continue
+    const a = x.slice(0, meio).trim(), b = x.slice(meio).trim()
+    if (a.length > 20 && a === b) return a
+  }
+  return t
+}
+
+export function juntarTexto(pedacos: string[]): string {
+  const vistos = new Set<string>()
+  const saida: string[] = []
+  for (const p of pedacos) {
+    const t = p.trim()
+    if (!t || vistos.has(t)) continue
+    if (saida.some((s) => s.includes(t))) continue
+    vistos.add(t)
+    saida.push(t)
+  }
+  const texto = saida.join('\n\n')
+  if (!TOKEN_CONTROLE.test(texto)) return texto
+  TOKEN_CONTROLE.lastIndex = 0
+  return texto.replace(TOKEN_CONTROLE, '').replace(/\n\s*\n(\s*\n)+/g, '\n').replace(/[ \t]+\n/g, '\n').trim()
+}
+
 export function lerRespostaOpenAI(data: RespostaOpenAI, modelo: string): ResultadoIA {
-  let texto = ''
+  const pedacos: string[] = []
+  const finais: string[] = []
   let recusou = false
   const chamadas: ChamadaFerramenta[] = []
   for (const item of data.output ?? []) {
     if (item.type === 'message') {
+      const final = (item as { phase?: string }).phase === 'final_answer'
+      let doItem = ''
       for (const c of item.content ?? []) {
-        if (c.type === 'output_text' && typeof c.text === 'string') texto += c.text
+        if (c.type === 'output_text' && typeof c.text === 'string') doItem += c.text
         if (c.type === 'refusal') recusou = true
       }
+      ;(final ? finais : pedacos).push(semEco(doItem))
     } else if (item.type === 'function_call' && typeof item.name === 'string') {
       let args: unknown = {}
       try { args = JSON.parse(item.arguments || '{}') } catch { args = {} }
       chamadas.push({ nome: item.name, args: args && typeof args === 'object' ? args as Record<string, unknown> : {} })
     }
   }
+  const texto = juntarTexto(finais.length ? finais : pedacos)
   const u = data.usage ?? {}
   const raciocinio = Number(u.output_tokens_details?.reasoning_tokens ?? 0)
   const uso: UsoTokens = {

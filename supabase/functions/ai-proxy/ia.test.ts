@@ -202,3 +202,32 @@ Deno.test('OpenAI: começo fixo vai com ponto de corte do cache, sem instruction
   igual(c.input[1], { role: 'developer', content: 'CONTEXTO' })
   igual(c.input[2], { role: 'user', content: 'oi' })
 })
+
+Deno.test('resposta repetida ou com token de controle sai limpa (28/11)', async () => {
+  const { juntarTexto, semEco } = await import('./openai.ts')
+  const x = 'Um chocolate inteiro, acontece 😅 Isso não apaga o caminho.'
+  if (semEco(`${x}  ${x}`) !== x) throw new Error('eco no mesmo bloco')
+  if (juntarTexto([x, x]) !== x) throw new Error('mesmo bloco duas vezes')
+  const lixo = juntarTexto(['Bora montar isso direitinho.\n</|assistant|>\n<|assistant|>\n</|assistant|>\n<|\n[[MONTAR_DIETA]]'])
+  if (lixo !== 'Bora montar isso direitinho.\n[[MONTAR_DIETA]]') throw new Error('token de controle: ' + JSON.stringify(lixo))
+  if (juntarTexto(['Oi! Tudo bem?']) !== 'Oi! Tudo bem?') throw new Error('texto normal mudou')
+  const r = lerRespostaOpenAI({ output: [
+    { type: 'message', phase: 'commentary', content: [{ type: 'output_text', text: 'rascunho' }] },
+    { type: 'message', phase: 'final_answer', content: [{ type: 'output_text', text: x }] },
+  ] } as never, 'gpt-6-luna')
+  if (r.texto !== x) throw new Error('fase final: ' + r.texto)
+})
+
+Deno.test('só pensou e não escreveu: tenta de novo sem raciocínio antes da reserva (28/11)', async () => {
+  const soPensou = {
+    status: 200,
+    corpo: { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' }, output: [{ type: 'reasoning' }], usage: { input_tokens: 9000, output_tokens: 1424, total_tokens: 10424, output_tokens_details: { reasoning_tokens: 1424 } } },
+  }
+  const f = falso([soPensou, LUNA('Bora deixar o cuscuz programado?')])
+  try {
+    const r = await chamarIA({ fixo: 'f', sistema: 's', mensagens: [{ papel: 'usuario', texto: 'oi' }], maxSaida: 300, pensar: 'medium' }, { timeoutMs: 20_000 })
+    igual(r.texto, 'Bora deixar o cuscuz programado?')
+    igual(f.pedidos.map((x) => x.lado), ['openai', 'openai'])
+    ok(!('reasoning' in f.pedidos[1]!.corpo) || (f.pedidos[1]!.corpo.reasoning as { effort?: string })?.effort !== 'medium')
+  } finally { f.restaurar() }
+})

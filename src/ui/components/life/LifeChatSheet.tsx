@@ -663,10 +663,9 @@ export function LifeChatSheet(props: { onFechar: () => void; foco?: FocoLife; hu
         </div>
 
         {erro && <p role="alert" className="flex-none px-6 pt-2 text-micro text-accent-danger">{erro}</p>}
-        {!erro && restantes !== null && (
-          <p className="flex-none px-6 pt-2 text-micro text-content-low">
-            {restantes === 0 ? tc.semMensagens : tc.restantes(restantes)}
-          </p>
+        {/* Sem contador de mensagens restantes (dono, 28/11); só o aviso quando acabam. */}
+        {!erro && restantes === 0 && (
+          <p className="flex-none px-6 pt-2 text-micro text-content-low">{tc.semMensagens}</p>
         )}
 
         <form
