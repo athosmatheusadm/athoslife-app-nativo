@@ -3,7 +3,7 @@ import type { Idioma } from '@domain/rules/localidade'
 /**
  * Termos de uso + Política de privacidade — RASCUNHO escrito pelo Claude
  * (2026-09-28), a revisar por advogado antes da publicação na Play.
- * Campos entre [colchetes] o dono precisa preencher.
+ * Dono pessoa física (28/11): Matheus Barreto Nunes, athoslife.oficial@gmail.com.
  *
  * Mudou o texto de forma relevante? Suba VERSAO_DOCUMENTOS — ela vai pro
  * perfil no aceite (profiles.consentimento_versao) e permite pedir novo
@@ -22,9 +22,9 @@ export interface Documento {
   readonly secoes: readonly Secao[]
 }
 
-const CONTROLADOR_PT = '[RAZÃO SOCIAL], inscrita no CNPJ [NÚMERO], com sede em [ENDEREÇO] ("ATHOSlife", "nós")'
-const CONTROLADOR_EN = '[COMPANY LEGAL NAME], Brazilian tax ID (CNPJ) [NUMBER], located at [ADDRESS] ("ATHOSlife", "we")'
-const CONTATO = '[E-MAIL DE PRIVACIDADE]'
+const CONTROLADOR_PT = 'Matheus Barreto Nunes, pessoa física, desenvolvedor do app, no Brasil ("ATHOSlife", "nós")'
+const CONTROLADOR_EN = 'Matheus Barreto Nunes, an individual developer based in Brazil ("ATHOSlife", "we")'
+const CONTATO = 'athoslife.oficial@gmail.com'
 
 const termosPt: Documento = {
   titulo: 'Termos de uso',
@@ -107,7 +107,7 @@ const termosPt: Documento = {
       titulo: '10. Mudanças e lei aplicável',
       paragrafos: [
         'Podemos atualizar estes Termos. Mudanças relevantes serão avisadas no app, e poderemos pedir um novo aceite.',
-        'Estes Termos seguem a lei brasileira. Fica eleito o foro de [CIDADE/UF], sem prejuízo do foro do domicílio do consumidor e das normas obrigatórias do país de residência do usuário.',
+        'Estes Termos seguem a lei brasileira. Fica eleito o foro do domicílio do consumidor, sem prejuízo das normas obrigatórias do país de residência do usuário.',
         `Contato: ${CONTATO}.`,
       ],
     },
@@ -374,7 +374,7 @@ const privacyEn: Documento = {
   ],
 }
 
-const CONTROLADOR_ES = '[RAZÓN SOCIAL], con número de identificación fiscal brasileño (CNPJ) [NÚMERO], con domicilio en [DIRECCIÓN] ("ATHOSlife", "nosotros")'
+const CONTROLADOR_ES = 'Matheus Barreto Nunes, persona física, desarrollador de la app, con domicilio en Brasil ("ATHOSlife", "nosotros")'
 
 const terminosEs: Documento = {
   titulo: 'Términos de uso',
@@ -457,7 +457,7 @@ const terminosEs: Documento = {
       titulo: '10. Cambios y ley aplicable',
       paragrafos: [
         'Podemos actualizar estos Términos. Te avisaremos en la app de los cambios relevantes y podremos pedirte una nueva aceptación.',
-        'Estos Términos se rigen por la ley brasileña. Se elige el fuero de [CIUDAD/ESTADO], sin perjuicio del fuero del domicilio del consumidor y de las normas imperativas del país de residencia del usuario.',
+        'Estos Términos se rigen por la ley brasileña. Se elige el fuero del domicilio del consumidor, sin perjuicio de las normas imperativas del país de residencia del usuario.',
         `Contacto: ${CONTATO}.`,
       ],
     },
@@ -553,7 +553,7 @@ const politicaEs: Documento = {
 }
 
 // fr/hi: em inglês até as versões próprias serem escritas (pendente no WORKLOG, 28/10).
-const CONTROLADOR_FR = '[RAISON SOCIALE], numéro d’identification fiscale brésilien (CNPJ) [NUMÉRO], dont le siège est situé à [ADRESSE] (« ATHOSlife », « nous »)'
+const CONTROLADOR_FR = 'Matheus Barreto Nunes, développeur indépendant (personne physique) établi au Brésil (« ATHOSlife », « nous »)'
 
 const conditionsFr: Documento = {
   titulo: 'Conditions d’utilisation',
@@ -727,7 +727,7 @@ const confidentialiteFr: Documento = {
   ],
 }
 
-const CONTROLADOR_HI = '[कंपनी का कानूनी नाम], ब्राज़ीलियन टैक्स आईडी (CNPJ) [नंबर], पता [पता] ("ATHOSlife", "हम")'
+const CONTROLADOR_HI = 'Matheus Barreto Nunes, ब्राज़ील में रहने वाले स्वतंत्र डेवलपर (व्यक्तिगत) ("ATHOSlife", "हम")'
 
 const termsHi: Documento = {
   titulo: 'उपयोग की शर्तें',
