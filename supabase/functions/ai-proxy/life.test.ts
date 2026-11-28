@@ -166,3 +166,13 @@ Deno.test('últimas respostas: só as 3 últimas do Life, numa linha cada', asyn
   ok(!b.includes('r1'))
   ok(b.includes('- r2 com quebra') && b.includes('- r4'))
 })
+
+Deno.test('evento de hoje/amanhã só se vem pela frente; estado nunca vira festa (22/11)', async () => {
+  const { eventoValeAbertura } = await import('./life.ts')
+  const hoje = '2026-11-22'
+  igual(eventoValeAbertura('Passou o dia bolada com a correria do dia a dia', hoje, '2026-11-21T22:00:00Z', hoje), false)
+  igual(eventoValeAbertura('Prova de cálculo', hoje, '2026-11-20T10:00:00Z', hoje), true)
+  igual(eventoValeAbertura('Entrevista de emprego', '2026-11-23', '2026-11-22T10:00:00Z', hoje), true)
+  igual(eventoValeAbertura('Reunião importante', hoje, '2026-11-22T08:00:00Z', hoje), false)
+  igual(eventoValeAbertura('Dia puxado no serviço', '2026-11-21', '2026-11-21T20:00:00Z', hoje), true)
+})

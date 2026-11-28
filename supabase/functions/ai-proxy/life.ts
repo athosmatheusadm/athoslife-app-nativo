@@ -182,7 +182,7 @@ export function estiloDaPessoa(mensagens: string[]): string | null {
         : `- ${dicas.map((d) => d[0].toUpperCase() + d.slice(1)).join('. ')}.`)
   }
   for (const r of pedidos.values()) linhas.push(`- ${r} (ela pediu: vale sempre)`)
-  if (ouvir) linhas.push('- Agora ela quer ser ouvida, não solução: acolha nas palavras dela, sem plano, comida ou treino, a não ser que peça.')
+  if (ouvir) linhas.push('- Agora ela quer ser ouvida, não solução: acolha sem repetir o que ela escreveu, sem plano, comida ou treino, a não ser que peça.')
   return `\n\nCOMO_FALAR_COM_ELA (jeito dela de escrever; o que ela pediu vence o resto):\n${linhas.join('\n')}`
 }
 
@@ -518,6 +518,22 @@ export async function aplicarMarcasMemoria(
   return { sugerirMemoria: false, pendentes: [], guardadas, esquecidas }
 }
 
+// Estado ou sentimento guardado como "evento" do dia (22/11: "Passou o dia
+// bolada com a correria" virou "Hoje é o dia! Tô torcendo por você 🍀").
+const PARECE_ESTADO = /\b(passou o dia|passei o dia|bolad[oa]|correria|cansad[oa]|cansaco|estressad[oa]|estresse|trist[ea]|ansios[oa]|ansiedade|dificuldade|sem energia|desanimad[oa]|chatead[oa]|irritad[oa]|dia (ruim|dificil|puxado|corrido|pesado)|semana (ruim|dificil|puxada|corrida|pesada)|mal humor|de mau humor)/
+
+/**
+ * Evento que pode virar abertura/push. Que já passou (ontem) vale — vira
+ * "como foi?", com cuidado. De hoje ou amanhã, só o que vem pela frente:
+ * combinado antes do dia (prova, entrevista) e que não é estado nem sentimento.
+ */
+export function eventoValeAbertura(texto: string, data: string, criadoEm: string | null, hoje: string): boolean {
+  if (data < hoje) return true
+  const t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  if (PARECE_ESTADO.test(t)) return false
+  return !criadoEm || criadoEm.slice(0, 10) < data
+}
+
 export async function dadosAbertura(sb: Sb, userId: string, hoje: string, idioma: Idioma): Promise<DadosAbertura> {
   const amanha = new Date(Date.parse(hoje + 'T12:00:00Z') + 86_400_000).toISOString().slice(0, 10)
   const ontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10)
@@ -528,7 +544,7 @@ export async function dadosAbertura(sb: Sb, userId: string, hoje: string, idioma
     sb.from('profiles').select('nome, life_chat_ligado, consentimento_habitos, consentimento_memoria').eq('id', userId).maybeSingle(),
     sb.from('life_pausas').select('dia').eq('user_id', userId).eq('dia', hoje).maybeSingle(),
     sb.from('life_iniciativas').select('motivo, dia').eq('user_id', userId).gte('dia', de14),
-    sb.from('life_memorias').select('texto, data_referencia').eq('user_id', userId).eq('categoria', 'evento').gte('data_referencia', ontem).lte('data_referencia', amanha),
+    sb.from('life_memorias').select('texto, data_referencia, criado_em').eq('user_id', userId).eq('categoria', 'evento').gte('data_referencia', ontem).lte('data_referencia', amanha),
     sb.from('vicios_user').select('nome, streak_atual, ultimo_checkin, categoria, criado_em, ultima_recaida').eq('user_id', userId).eq('ativo', true).limit(5),
     sb.from('life_checkins').select('data, agradavel').eq('user_id', userId).gte('data', de3).lte('data', hoje),
     sb.from('itens_refeicao').select('data').eq('user_id', userId).gte('data', de30).order('data', { ascending: false }).limit(1),
@@ -548,7 +564,9 @@ export async function dadosAbertura(sb: Sb, userId: string, hoje: string, idioma
     jaFalouHoje: motivos.some((m) => m.dia === hoje),
     motivosRecentes: motivos,
     eventos: p?.consentimento_memoria === true
-      ? ((eventos.data ?? []) as { texto: string; data_referencia: string }[]).map((e) => ({ texto: e.texto, data: e.data_referencia }))
+      ? ((eventos.data ?? []) as { texto: string; data_referencia: string; criado_em?: string | null }[])
+        .filter((e) => eventoValeAbertura(e.texto, e.data_referencia, e.criado_em ?? null, hoje))
+        .map((e) => ({ texto: e.texto, data: e.data_referencia }))
       : [],
     habitos: p?.consentimento_habitos === true
       ? ((habitos.data ?? []) as HabitoBruto[]).map((h) => ({ nome: h.nome, dias: diasFirme(h, hoje) }))
