@@ -10,6 +10,7 @@
 // qualquer conta conseguia inventar um).
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { codigoValido, gtin14 } from '../_shared/codigoBarras.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -97,12 +98,15 @@ async function doOpenFoodFacts(codigos: string[]): Promise<Linha | null> {
 
 async function daUsda(codigos: string[]): Promise<Linha | null> {
   const chave = Deno.env.get('USDA_API_KEY') ?? 'DEMO_KEY'
-  const semZeros = (s: string) => s.replace(/^0+/, '')
-  const alvo = new Set(codigos.map(semZeros))
+  // Só entra se o código da USDA for exatamente o mesmo (em 14 dígitos).
+  const alvo = gtin14(codigos[0]!)
   const d = await buscarJson(
-    `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${chave}&dataType=Branded&pageSize=5&query=${codigos[0]!.padStart(14, '0')}`,
+    `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${chave}&dataType=Branded&pageSize=5&query=${alvo}`,
   )
-  const f = d?.foods?.find((x: any) => x.gtinUpc && alvo.has(semZeros(String(x.gtinUpc))))
+  const f = d?.foods?.find((x: any) => {
+    const g = String(x.gtinUpc ?? '').replace(/\D/g, '')
+    return codigoValido(g) && gtin14(g) === alvo
+  })
   if (!f?.description) return null
   const valor = (num: string) => numero(f.foodNutrients?.find((x: any) => x.nutrientNumber === num)?.value)
   const kcal = Math.round(valor('208')), prot = r1(valor('203')), carbo = r1(valor('205')), gord = r1(valor('204'))
@@ -148,7 +152,7 @@ Deno.serve(async (req) => {
 
     const corpo = await req.json().catch(() => null)
     const limpo = typeof corpo?.codigo === 'string' ? corpo.codigo.replace(/\D/g, '') : ''
-    if (!/^[0-9]{8,14}$/.test(limpo)) return json({ error: 'codigo_invalido' }, 400)
+    if (!codigoValido(limpo)) return json({ error: 'codigo_invalido' }, 400)
     const codigos = variacoes(limpo)
 
     const { data: ja } = await sb.from('produtos_codigo_barras').select('codigo').in('codigo', codigos).limit(1)

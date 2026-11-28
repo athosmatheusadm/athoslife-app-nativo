@@ -198,14 +198,33 @@ interface RespostaUSDA {
   }[]
 }
 
-/** A USDA guarda o GTIN com 14 dígitos (zeros na frente) e só acha assim. */
+/**
+ * Código de barras de verdade: 8, 12, 13 ou 14 dígitos, nunca só zeros, com
+ * o dígito verificador certo. 27/11: "00000000" virou "Maola Milk" da USDA.
+ * (Mesma regra de `supabase/functions/_shared/codigoBarras.ts`.)
+ */
+export function codigoValido(limpo: string): boolean {
+  if (![8, 12, 13, 14].includes(limpo.length) || !/^[0-9]+$/.test(limpo)) return false
+  if (/^0+$/.test(limpo)) return false
+  const digitos = limpo.split('').map(Number)
+  const verificador = digitos.pop()!
+  const soma = digitos.reverse().reduce((s, d, i) => s + d * (i % 2 === 0 ? 3 : 1), 0)
+  return (10 - (soma % 10)) % 10 === verificador
+}
+
+/**
+ * A USDA guarda o GTIN com 14 dígitos (zeros na frente) e só acha assim.
+ * Só vale se o código dela for exatamente o mesmo.
+ */
 async function daUsda(codigos: string[]): Promise<ProdutoRotulo | null> {
-  const semZeros = (s: string) => s.replace(/^0+/, '')
-  const alvo = new Set(codigos.map(semZeros))
+  const alvo = codigos[0]!.padStart(14, '0')
   const d = await buscarJson<RespostaUSDA>(
-    `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${USDA_CHAVE}&dataType=Branded&pageSize=5&query=${codigos[0]!.padStart(14, '0')}`,
+    `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${USDA_CHAVE}&dataType=Branded&pageSize=5&query=${alvo}`,
   ).catch(() => null) // limite da chave de demonstração, fora do ar ou CORS: segue sem ela
-  const f = d?.foods?.find((x) => x.gtinUpc && alvo.has(semZeros(x.gtinUpc)))
+  const f = d?.foods?.find((x) => {
+    const g = String(x.gtinUpc ?? '').replace(/\D/g, '')
+    return codigoValido(g) && g.padStart(14, '0') === alvo
+  })
   if (!f?.description) return null
   const valor = (num: string) => numero(f.foodNutrients?.find((n) => n.nutrientNumber === num)?.value)
   const por100: Macros = {
@@ -256,7 +275,7 @@ function pedirPraGuardarNaBase(codigo: string): void {
 export const produtoCodigoBarrasRepository = {
   async buscar(codigo: string): Promise<ResultadoCodigo> {
     const limpo = codigo.replace(/\D/g, '')
-    if (limpo.length < 8) return { tipo: 'naoAchado', codigo: limpo }
+    if (!codigoValido(limpo)) return { tipo: 'naoAchado', codigo: limpo }
     const codigos = variacoesDoCodigo(limpo)
 
     const local = await lerDoCache<Record<string, ProdutoRotulo>>(CHAVE_CACHE).catch(() => undefined)
