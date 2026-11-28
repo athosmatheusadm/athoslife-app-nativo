@@ -6541,3 +6541,26 @@ APK (contador); camadas 3 (agenda) e 4 (medir) e o resto do polimento
 - **Bloqueios da Play:** site `athoslife.higgsfield.app` dá 401 (política e
   exclusão de conta precisam de URL pública); política/termos com
   `[RAZÃO SOCIAL]`, `[CNPJ]`, `[ENDEREÇO]`, `[E-MAIL DE PRIVACIDADE]`.
+
+## 2026-11-28 (fim do dia) — Pausa: PC desligado
+
+- Termos/política: dono pessoa física, **Matheus Barreto Nunes**, contato
+  **athoslife.oficial@gmail.com**, foro do domicílio do consumidor (5 idiomas,
+  commit 80e7daa). Precisa APK/AAB novo pra aparecer.
+- **AAB NÃO saiu:** WSL tem 1,8 GB de RAM; Gradle caiu com "Cannot allocate
+  memory" na pasta do Windows. Cópia em `~/athos-build` (Linux) com
+  `-Xmx900m --max-workers=1` foi interrompida ao desligar. Play Console do
+  dono ainda em análise, então o AAB não é urgente. Próxima: aumentar a RAM
+  do WSL (`.wslconfig` memory=6GB) OU usar o workflow `android-build.yml`
+  (precisa GH_TOKEN + secrets `ANDROID_KEYSTORE_BASE64` etc.). Antes de
+  compilar: `npm run build && npx cap sync android` (dist com a política nova).
+- Chave de upload: `~/.athoslife-keystore/` e cópia do dono em
+  `C:\Users\Auto Clima\Documents\ATHOSlife-chave-play` (fora do repo).
+- RevenueCat: `RC_SECRET_KEY` e `RC_WEBHOOK_AUTH` já estão no Supabase;
+  falta a chave pública `goog_` (vem depois do app na Play + RevenueCat).
+- Branch `polimento-life` com commits sem push (sem GH_TOKEN).
+
+**Pendências:** push + PR; ok do dono pra publicar v2 na `ai-proxy` (smoke
+depois) e `life-push`; `ANTHROPIC_API_KEY` da reserva; AAB; site 401
+(política/exclusão de conta precisam de URL pública); RevenueCat B1–B7 do
+guia quando a Play liberar.
