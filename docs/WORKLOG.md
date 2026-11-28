@@ -6445,3 +6445,28 @@ a política dentro do app ainda tem `[RAZÃO SOCIAL]`/`[E-MAIL DE PRIVACIDADE]`
 — alinhar com a do site (pessoa física, suporte.athoslife@gmail.com);
 página de Termos no site; preço em US$ fora do BR conferir com o cadastrado
 na Play Console/RevenueCat.
+
+## 2026-11-28 — Código de barras: fim do "00000000" (branch polimento-life)
+
+- **Bug:** em 10/11 um produto entrou na base de todos com código
+  `00000000` ("Maola Milk", achocolatado americano da USDA, 400 kcal/100 g).
+  A busca na USDA tirava os zeros da frente pra comparar; do código só de
+  zeros sobrava texto vazio, que batia com qualquer produto zerado de lá.
+- **Correção** (app `produtoCodigoBarrasRepository.ts` + função
+  `produto-codigo`, regra em `supabase/functions/_shared/codigoBarras.ts`):
+  só vale código de 8/12/13/14 dígitos, nunca só zeros, com o dígito
+  verificador certo; USDA só entra com o mesmo código em 14 dígitos.
+- **No ar:** deploy da `produto-codigo` (ok do dono). Testado com a conta QA:
+  `00000000` e dígito errado → `codigo_invalido`; Coca-Cola → ok. Registro do
+  Maola Milk apagado (ok do dono); sobraram os 4 certos.
+- Conferido no banco: das 4 falhas do scanner por foto, 3 são
+  `PROVIDER_UNAVAILABLE` de 22 e 27/10 (época da IA fora) e 1 é `NO_FOOD`
+  (resposta certa). 3 scans parados em `needs_review` (14 e 23/11).
+- Push: só 1 aparelho (o do dono), 4 envios, nenhum com `aberto_em`.
+  O app já chama `marcar_push_aberto` ao tocar; falta confirmar no aparelho.
+
+**Pendências:** os documentos "Cérebro do Life — as cinco camadas" e
+"Polimento do que já existe" (raiz, não commitar) — ordem combinada:
+notificações → banco de testes → leitura do momento + roteiros (dono
+prepara a personalidade v2 e a conversa da fome de 27/11) → medir →
+agenda. App é só Android (sem iOS). Push no GitHub ainda sem token.
