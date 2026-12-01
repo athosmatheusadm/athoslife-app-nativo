@@ -1716,6 +1716,16 @@ export const ptBR = {
   },
 
   entrar: {
+    inicio: {
+      google: 'Continuar com Google',
+      email: 'Continuar com e-mail',
+      ultimo: 'Último usado',
+      entrando: 'Entrando…',
+      politica: 'Política de privacidade',
+      termos: 'Termos de uso',
+      erroGoogle: 'Não deu pra entrar com Google. Tenta de novo ou usa o e-mail.',
+      voltar: 'Voltar',
+    },
     leadEntrar: 'Entre pra continuar.',
     leadCriar: 'Cria sua conta pra começar.',
     entrar: 'Entrar',

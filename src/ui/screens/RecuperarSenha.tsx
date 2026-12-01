@@ -1,4 +1,4 @@
-import { SENHA_MINIMA } from './Login'
+import { SENHA_MINIMA } from './LoginEmail'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authRepository } from '@data/repositories/authRepository'

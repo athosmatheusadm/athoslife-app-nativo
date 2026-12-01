@@ -6611,3 +6611,31 @@ site 401; RevenueCat quando a Play liberar.
 
 **Pendências:** dono ver no APK; dono dizer o que entra no Natal; AAB depois
 (WSL agora com 3 GB); reserva da IA segurada; site 401; RevenueCat.
+
+## 2026-12-01 (noite) — Tela de entrada nova + login com Google (branch `login-novo`)
+
+- Pedido do dono: tela de entrada única (sem abas Entrar/Criar), ilustração
+  de ponta a ponta (~55%) com degradê, logo (ícone do Life + "athoslife"),
+  "Continuar com Google" (botão sólido, 52px, raio 14) e o link "Continuar
+  com e-mail", rodapé Política · Termos (50%), selo "Último usado"
+  (`localStorage` `athos.ultimoLogin`). Sem Apple: app só na Play (decisão
+  do dono). Como só há o Google, ele virou o botão sólido.
+- Formulário de e-mail (lógica igual) foi pra `/login/email`
+  (`LoginEmail.tsx`). `Login.tsx` é a tela nova.
+- Google: `@capgo/capacitor-social-login` 8.7.13 (só provedor Google no APK,
+  `capacitor.config.ts`) + `supabase.auth.signInWithIdToken` com nonce
+  (`src/data/auth/googleLogin.ts`). `VITE_GOOGLE_WEB_CLIENT_ID` vazio = botão
+  do Google some e o e-mail vira o botão sólido.
+- Imagem `public/assets/login-hero.png`: **falta o dono mandar**; até lá cai
+  no Life sobre o brilho da marca. Logo = `public/assets/icone-app.png`
+  (cópia do `ic_mascote_normal`).
+- Textos em pt-BR, pt-PT, en, es, fr, hi. Typecheck e build ok; `cap sync`
+  feito. Não deu pra tirar print (Chromium sem libs no WSL).
+
+**Pendências:** dono ativar Google no Firebase (projeto `athoslife-89511`) e
+mandar o ID do cliente Web + a chave secreta → ligar o Google no Supabase e
+pôr o ID no app; SHA-1 da chave de upload (`C9:FE:9F:00:B6:F8:8B:4A:50:39:
+42:8C:54:81:25:66:B1:E8:7D:7F`) no app Android do Firebase; depois do 1º
+AAB na Play, o SHA-1 da "chave de assinatura do app" também. O APK de teste
+do GitHub (debug, chave aleatória) **não** consegue entrar com Google: testar
+com APK assinado pela chave de upload. Ver no aparelho: tela, selo, teclado.

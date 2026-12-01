@@ -1709,6 +1709,16 @@ export const hi: Mensagens = {
   },
 
   entrar: {
+    inicio: {
+      google: 'Google से जारी रखें',
+      email: 'ईमेल से जारी रखें',
+      ultimo: 'पिछली बार इस्तेमाल',
+      entrando: 'साइन इन हो रहा है…',
+      politica: 'गोपनीयता नीति',
+      termos: 'उपयोग की शर्तें',
+      erroGoogle: 'Google से साइन इन नहीं हो पाया। फिर से कोशिश करें या ईमेल इस्तेमाल करें।',
+      voltar: 'वापस',
+    },
     leadEntrar: 'जारी रखने के लिए लॉग इन करें।',
     leadCriar: 'शुरू करने के लिए अपना अकाउंट बनाएँ।',
     entrar: 'लॉग इन',

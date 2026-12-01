@@ -1702,6 +1702,16 @@ export const es: Mensagens = {
   },
 
   entrar: {
+    inicio: {
+      google: 'Continuar con Google',
+      email: 'Continuar con correo',
+      ultimo: 'Último usado',
+      entrando: 'Entrando…',
+      politica: 'Política de privacidad',
+      termos: 'Términos de uso',
+      erroGoogle: 'No se pudo entrar con Google. Inténtalo de nuevo o usa el correo.',
+      voltar: 'Volver',
+    },
     leadEntrar: 'Entra para continuar.',
     leadCriar: 'Crea tu cuenta para empezar.',
     entrar: 'Entrar',

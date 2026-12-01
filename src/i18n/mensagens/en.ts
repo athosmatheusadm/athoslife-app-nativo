@@ -1702,6 +1702,16 @@ export const en: Mensagens = {
   },
 
   entrar: {
+    inicio: {
+      google: 'Continue with Google',
+      email: 'Continue with email',
+      ultimo: 'Last used',
+      entrando: 'Signing in…',
+      politica: 'Privacy policy',
+      termos: 'Terms of use',
+      erroGoogle: "Couldn't sign in with Google. Try again or use email.",
+      voltar: 'Back',
+    },
     leadEntrar: 'Sign in to continue.',
     leadCriar: 'Create your account to start.',
     entrar: 'Sign in',

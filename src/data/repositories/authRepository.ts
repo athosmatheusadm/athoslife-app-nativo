@@ -3,6 +3,7 @@ import { supabase } from '@data/supabase/client'
 import { apagarPorPrefixo } from '@data/offline/armazem'
 import { ehFalhaDeRede, valeTentarRede } from '@data/offline/conexao'
 import { usuarioAtualSincrono } from '@data/offline/usuario'
+import { entrarGoogleNativo } from '@data/auth/googleLogin'
 
 /**
  * Único ponto do app que conhece `supabase.auth`.
@@ -11,6 +12,17 @@ import { usuarioAtualSincrono } from '@data/offline/usuario'
 export const authRepository = {
   async entrar(email: string, senha: string): Promise<void> {
     const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
+    if (error) throw error
+  },
+
+  /**
+   * Entrar ou criar conta com Google (01/12). O seletor de contas do Android
+   * devolve um idToken; o Supabase confere e abre a sessão (conta nova é
+   * criada na hora). O nonce cru vai pro Supabase e o hash dele pro Google.
+   */
+  async entrarComGoogle(): Promise<void> {
+    const { idToken, nonce } = await entrarGoogleNativo()
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken, nonce })
     if (error) throw error
   },
 

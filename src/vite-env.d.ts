@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_DEV_PREMIUM?: string
   /** Chave pública Android do RevenueCat (goog_...). Vazia = assinatura desligada. */
   readonly VITE_RC_GOOGLE_KEY?: string
+  /** ID do cliente Web do Google (login com Google). Vazio = sem botão. */
+  readonly VITE_GOOGLE_WEB_CLIENT_ID?: string
 }
 
 interface ImportMeta {

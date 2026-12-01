@@ -7,6 +7,7 @@ import { Avisos } from '@ui/feedback'
 import { AppShell } from './AppShell'
 import { StatusConexao } from '@ui/components/StatusConexao'
 import { Login } from '@ui/screens/Login'
+import { LoginEmail } from '@ui/screens/LoginEmail'
 import { RecuperarSenha } from '@ui/screens/RecuperarSenha'
 import { Consentimento } from '@ui/screens/Consentimento'
 import { OnboardingNovo } from '@ui/screens/OnboardingNovo'
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { path: '/login', element: <RequireAnon><Login /></RequireAnon> },
+      { path: '/login/email', element: <RequireAnon><LoginEmail /></RequireAnon> },
       // Fora do RequireAnon: validar o código já abre sessão (ver RecuperarSenha).
       { path: '/recuperar-senha', element: <RecuperarSenha /> },
       { path: '/consentimento', element: <RequireEtapaInicial etapa="consentimento"><Consentimento /></RequireEtapaInicial> },

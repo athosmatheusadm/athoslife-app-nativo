@@ -1708,6 +1708,16 @@ export const fr: Mensagens = {
   },
 
   entrar: {
+    inicio: {
+      google: 'Continuer avec Google',
+      email: "Continuer avec l'e-mail",
+      ultimo: 'Dernier utilisé',
+      entrando: 'Connexion…',
+      politica: 'Politique de confidentialité',
+      termos: "Conditions d'utilisation",
+      erroGoogle: "Impossible de se connecter avec Google. Réessaie ou utilise l'e-mail.",
+      voltar: 'Retour',
+    },
     leadEntrar: 'Connecte-toi pour continuer.',
     leadCriar: 'Crée ton compte pour commencer.',
     entrar: 'Se connecter',
