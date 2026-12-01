@@ -1119,7 +1119,7 @@ void main(){
 
   Promise.all([loadTex(GREEN,0).then(x=>TX.verde=x),loadTex(PURPLE,1).then(x=>TX.roxo=x),...Object.values(SMILES).flatMap(s=>[loadTex(s.g,2).then(x=>s.tg=x),loadTex(s.p,3).then(x=>s.tp=x)])]).then(()=>{resize();window.__lifeVivoPronto=true;
     // acessórios, pele rosa, pose e as outras versões carregam depois, sem segurar o Life
-    loadTex(SKINS.aureola.src,5).then(x=>SKINS.aureola.tex=x).catch(()=>{});
+    loadTex(SKINS.aureola.src,5).then(x=>SKINS.aureola.tex=x).catch(()=>{}).then(()=>{window.__lifeAcPronto=true});
     setTimeout(()=>{[VBY.medalha,...VERS.slice(1).filter(v=>!v.medal),...Object.values(POSES)].reduce((p,v)=>p.then(()=>ensure(v)),Promise.resolve())},1200);
     if(reduce){draw(performance.now());setInterval(()=>draw(performance.now()),120)} else requestAnimationFrame(loop);
   }).catch(()=>fallbackStatic());
@@ -1174,7 +1174,8 @@ void main(){
     if(S&&window.__lifeVivoPronto){
       if(!iniciado){iniciado=true;iniciar()}
       // S.ver só vira a versão pedida quando a textura dela carregou; espera a transição (320 ms).
-      if(!avisado&&S.ver===S.want){avisado=true;setTimeout(function(){avisar('pronto')},pedido?360:0)}
+      // Com acessório, espera a textura dele (senão a auréola surge depois do Life).
+      if(!avisado&&S.ver===S.want&&(!S.skin||window.__lifeAcPronto)){avisado=true;setTimeout(function(){avisar('pronto')},pedido?360:0)}
     }
     if(window.__lifeVivoFalhou){avisar('falhou');return}
     setTimeout(vigiar,S&&window.__lifeVivoPronto?120:60);

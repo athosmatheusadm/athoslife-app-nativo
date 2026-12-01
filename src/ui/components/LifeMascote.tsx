@@ -162,16 +162,13 @@ function LifeVivo(props: {
     if (props.nivelHabitos !== undefined) enviar({ tipo: 'hab', valor: Math.round(props.nivelHabitos) })
   }, [props.nivelHabitos])
 
-  // Cor/acessório mudaram depois de abrir (ex.: virou Fundador agora).
-  const corIniciada = useRef(false)
+  // Cor/acessório: manda sempre que mudam e de novo no "pronto" — mensagem
+  // que chega antes do protótipo ouvir se perde (01/12: perfil carregado
+  // depois de abrir a tela deixava o Life verde até trocar de página).
   useEffect(() => {
-    if (!corIniciada.current) {
-      corIniciada.current = true
-      return
-    }
     enviar({ tipo: 'cor', id: props.cor ?? '' })
     enviar({ tipo: 'acessorio', id: props.acessorio ?? '' })
-  }, [props.cor, props.acessorio])
+  }, [pronto, props.cor, props.acessorio])
 
   // Só manda depois do "pronto": antes disso o protótipo ainda não ouve.
   const celebrados = useRef(0)
@@ -182,6 +179,10 @@ function LifeVivo(props: {
   }, [pronto, props.celebrar])
 
   const mostrarVivo = pronto && !falhou
+  // A imagem parada é o Life verde: com cor ou acessório ela não entra
+  // enquanto o animado carrega (antes o verde aparecia e a skin vinha depois).
+  const personalizado = Boolean(props.cor || props.acessorio)
+  const mostrarParado = falhou || (!mostrarVivo && !personalizado)
 
   return (
     <span
@@ -198,7 +199,7 @@ function LifeVivo(props: {
         alt=""
         draggable={false}
         className={`absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-xl transition-opacity duration-200 ${
-          mostrarVivo ? 'opacity-0' : 'opacity-100'
+          mostrarParado ? 'opacity-100' : 'opacity-0'
         }`}
       />
       {!falhou && (
