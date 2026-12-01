@@ -5,11 +5,12 @@ import { SocialLogin } from '@capgo/capacitor-social-login'
  * (Credential Manager) via @capgo/capacitor-social-login.
  *
  * VITE_GOOGLE_WEB_CLIENT_ID é o ID do cliente **Web** do Google Cloud (o
- * mesmo cadastrado no Supabase → Auth → Google). Não é segredo. Vazio = o
- * botão do Google não aparece. O cliente Android (pacote + SHA-1) fica só no
+ * mesmo cadastrado no Supabase → Auth → Google; criado pelo Firebase
+ * athoslife-89511, 01/12). Não é segredo, por isso fica no código. O cliente Android (pacote + SHA-1) fica só no
  * Google Cloud, não entra aqui.
  */
-const WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID ?? ''
+const WEB_CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '1024491310815-lcvj1g7geu972qdf1uq01ume7318mlf1.apps.googleusercontent.com'
 
 export const googleDisponivel = WEB_CLIENT_ID !== ''
 
