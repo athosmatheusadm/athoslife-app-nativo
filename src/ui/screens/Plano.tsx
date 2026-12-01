@@ -82,6 +82,21 @@ export function Plano() {
     <main className="pb-24 pt-safe-t">
       <CabecalhoSubpagina titulo={t.titulo} />
 
+      {/* Arte do dono (01/12): os 3 Lifes nos arcos. Clara de propósito (o app
+          também tem modo claro); no escuro vira um cartão-janela. */}
+      <section className="mx-5 mt-1">
+        <img
+          src="/assets/planos-lifes.webp"
+          alt=""
+          width={1200}
+          height={600}
+          className="block aspect-[2/1] w-full rounded-2xl object-cover"
+        />
+        <h2 className="mt-4 text-center text-2xl font-extrabold leading-tight text-content-hi">{t.comparativo.heroTitulo}</h2>
+        <p className="mt-1 text-center text-sm text-content-mid">{t.comparativo.heroSub}</p>
+        <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-brand/60" aria-hidden="true" />
+      </section>
+
       <section className="mx-5 mt-2 rounded-2xl border border-brand/30 bg-gradient-to-br from-brand/[0.12] to-transparent p-5">
         <p className="text-micro font-bold uppercase tracking-wide text-brand">{t.seuPlano}</p>
         <p className="mt-1 text-2xl font-extrabold text-content-hi">{nomePlano}</p>
@@ -97,24 +112,24 @@ export function Plano() {
         {!premium && aviso && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-micro text-content-mid">{aviso}</p>}
       </section>
 
-      {/* Paywall (dono, 28/11): o que muda do grátis pro Premium, com os números
-          reais das cotas (limite_ia no banco). A coluna do plano atual fica em destaque. */}
+      {/* Paywall (dono, 28/11; estilo da imagem dele em 01/12): o que muda do
+          grátis pro Premium, com os números reais das cotas (limite_ia no
+          banco). Um cartão por benefício, Premium em destaque. */}
       <section className="mx-5 mt-5">
         <h2 className="mb-2 text-sm font-bold text-content-hi">{t.comparativo.titulo}</h2>
-        <div className="overflow-hidden rounded-2xl border border-surface-4 bg-surface-1">
-          <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 bg-surface-2 px-4 py-2.5 text-micro font-bold uppercase tracking-wide">
-            <span className="text-content-low" />
-            <span className={`w-16 text-center ${premium ? 'text-content-low' : 'text-brand'}`}>{t.comparativo.gratis}</span>
-            <span className={`w-20 text-center ${premium ? 'text-brand' : 'text-content-mid'}`}>{t.comparativo.premium}</span>
-          </div>
-          {t.comparativo.linhas.map((l) => (
-            <div key={l.o} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 border-t border-surface-4 px-4 py-2.5 text-sm">
-              <span className="text-content-mid">{l.o}</span>
-              <span className="w-16 text-center text-micro text-content-low">{l.gratis}</span>
-              <span className="w-20 text-center text-micro font-bold text-brand">{l.premium}</span>
-            </div>
+        <ul className="space-y-2">
+          {t.comparativo.linhas.map((l, i) => (
+            <li key={l.o} className="flex items-stretch gap-2 rounded-2xl border border-surface-4 bg-surface-2 p-2 pl-3">
+              <span className="flex w-7 flex-none items-center text-brand">{ICONES_BENEFICIO[i] ?? null}</span>
+              <span className="min-w-0 flex-1 self-center py-1">
+                <span className="block text-sm font-bold leading-snug text-content-hi">{l.o}</span>
+                <span className="mt-0.5 block text-micro text-content-low">{l.d}</span>
+              </span>
+              <Celula rotulo={t.comparativo.gratis} valor={l.gratis} unidade={l.gratisUn} destaque={false} />
+              <Celula rotulo={t.comparativo.premium} valor={l.premium} unidade={l.premiumUn} destaque />
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {vende && (
@@ -178,3 +193,35 @@ export function Plano() {
     </main>
   )
 }
+
+/** Uma coluna do comparativo: rótulo do plano, valor grande e a unidade. */
+function Celula(props: { rotulo: string; valor: string; unidade: string; destaque: boolean }) {
+  const curto = props.valor.length <= 3
+  return (
+    <span
+      className={`flex w-[4.25rem] flex-none flex-col items-center justify-center rounded-xl px-1 py-1.5 text-center ${
+        props.destaque ? 'bg-brand/15 text-content-hi' : 'bg-surface-3 text-content-mid'
+      }`}
+    >
+      <span className={`text-micro font-semibold ${props.destaque ? 'text-brand' : 'text-content-low'}`}>{props.rotulo}</span>
+      <span className={`font-extrabold leading-tight ${curto ? 'text-xl' : 'text-sm'}`}>{props.valor}</span>
+      {props.unidade && <span className="text-micro leading-tight">{props.unidade}</span>}
+    </span>
+  )
+}
+
+/** Ícones de traço (Lucide, ISC), na ordem das linhas do comparativo. */
+const ic = (filhos: React.ReactNode) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {filhos}
+  </svg>
+)
+const ICONES_BENEFICIO = [
+  ic(<><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /><path d="M8 12h.01" /><path d="M12 12h.01" /><path d="M16 12h.01" /></>),
+  ic(<><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></>),
+  ic(<><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" /><path d="M6 17h12" /></>),
+  ic(<><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z" /><path d="M10 2c1 .5 2 2 2 5" /></>),
+  ic(<><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>),
+  ic(<><path d="M14.4 14.4 9.6 9.6" /><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /><path d="m21.5 21.5-1.4-1.4" /><path d="M3.9 3.9 2.5 2.5" /><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></>),
+  ic(<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></>),
+]

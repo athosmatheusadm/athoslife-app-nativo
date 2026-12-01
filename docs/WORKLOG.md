@@ -6653,3 +6653,13 @@ com APK assinado pela chave de upload. Ver no aparelho: tela, selo, teclado.
   sempre escura. Sem Apple (dono descartou por enquanto).
 - Pendente do dono: tabela Grátis x Premium no estilo da imagem dele (sugeri
   arte só com os 3 Lifes no topo + tabela em texto; aguardando ok/arte).
+- (01/12, fim da tarde) **Perfil → Plano** no estilo da imagem do dono: arte
+  dos 3 Lifes nos arcos (`public/assets/planos-lifes.webp`, versão sem texto
+  que ele escolheu; clara de propósito, cartão arredondado), "O cuidado tem
+  lugar na sua rotina." + "E o Life está aqui para acompanhar você." em texto,
+  e o comparativo virou um cartão por benefício (ícone Lucide, título +
+  descrição, célula Grátis e célula Premium em destaque, número grande +
+  unidade). i18n `comparativo.linhas` ganhou `d`, `gratisUn`, `premiumUn`
+  (6 idiomas); números iguais aos de antes (limite_ia). Mesma branch
+  `login-novo`. Falta ver no APK (APK novo foi interrompido por falta de
+  memória; recompilar com o PC livre).
