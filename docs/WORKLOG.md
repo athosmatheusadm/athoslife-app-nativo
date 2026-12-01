@@ -6597,3 +6597,17 @@ auréola não pega a cor da pele; cor e auréola só se ligam pela trava de
 Fundador); dono dizer o que entra no Natal (receitas com tema `natal` no
 banco? gorro no Life? tema visual?); depois AAB; reserva da IA segurada;
 site 401; RevenueCat quando a Play liberar.
+
+## 2026-12-01 (tarde) — Auréola liberada pro admin
+
+- Token novo do GitHub funcionando (push ok, não salvo).
+- Bug "acessório preso à cor" era outro: a conta admin do dono não é
+  Fundador, então pérola e auréola ficavam travadas e ele não via. Decisão
+  do dono: auréola continua **só Fundador + admin**, com qualquer cor.
+- Migração `db/athoslife_life_visual_admin_migration.sql` **aplicada**:
+  trigger aceita `is_admin`. Teste com rollback: admin passa, usuário comum
+  continua bloqueado (`so_fundador`). `is_admin` não é editável pelo usuário.
+- `PersonalizarLife.tsx`: admin desbloqueia pérola e auréola na tela.
+
+**Pendências:** dono ver no APK; dono dizer o que entra no Natal; AAB depois
+(WSL agora com 3 GB); reserva da IA segurada; site 401; RevenueCat.

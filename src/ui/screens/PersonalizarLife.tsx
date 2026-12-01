@@ -9,7 +9,8 @@ import { useI18n } from '@/i18n/I18nProvider'
 /**
  * Perfil → Personalizar o Life (dono, 18/11/2026): a pessoa escolhe a cor do
  * Life (Home e o Life de cada tela). Verde, amarelo e rosa clarinho pra todo
- * mundo; pérola e auréola só pro Fundador (o banco também confere).
+ * mundo; pérola e auréola pro Fundador e pra conta admin (o banco também
+ * confere). A auréola combina com qualquer cor.
  *
  * As amostras são a cor da pele do Life no motor animado (foco.html), não
  * cores de interface — por isso ficam fora dos tokens.
@@ -26,11 +27,12 @@ export function PersonalizarLife() {
   const t = useI18n().m.perfil.lifeVisual
   const [cor, setCor] = useState<CorLife | null>(profile?.lifeCor ?? null)
   const [acessorio, setAcessorio] = useState<AcessorioLife | null>(profile?.lifeAcessorio ?? null)
-  const [fundador, setFundador] = useState(false)
+  const [ehFundador, setEhFundador] = useState(false)
+  const fundador = ehFundador || Boolean(profile?.isAdmin)
   const [erro, setErro] = useState(false)
 
   useEffect(() => {
-    void meuNumeroFundador().then((n) => setFundador(n !== null)).catch(() => setFundador(false))
+    void meuNumeroFundador().then((n) => setEhFundador(n !== null)).catch(() => setEhFundador(false))
   }, [])
 
   async function salvar(novaCor: CorLife | null, novoAcessorio: AcessorioLife | null) {
