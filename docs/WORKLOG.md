@@ -6564,3 +6564,18 @@ APK (contador); camadas 3 (agenda) e 4 (medir) e o resto do polimento
 depois) e `life-push`; `ANTHROPIC_API_KEY` da reserva; AAB; site 401
 (política/exclusão de conta precisam de URL pública); RevenueCat B1–B7 do
 guia quando a Play liberar.
+
+## 2026-11-30 — Push, PR #12 e v2 na produção
+
+- `polimento-life` no GitHub (estava só no PC) e **PR #12** aberto pra `main`
+  (16 commits, nada atrás da main). Typecheck e build ok.
+- **Deploy da `ai-proxy`** (v2 do Life na produção, ok do dono) e da
+  **`life-push`** (evento só se combinado, não comemora estado).
+  `smoke-life.mjs` com a conta de QA do Claude: 2/2 ok (6,3 s e 3,1 s).
+- Reserva (Haiku sem `ANTHROPIC_API_KEY`): **dono pediu pra segurar**. Se o
+  principal cair, o chat ainda dá 502.
+
+**Pendências:** merge do PR #12 (ok do dono); AAB (RAM do WSL ou workflow
+`android-build.yml`, que precisa dos secrets da keystore no repo); site 401
+(política/exclusão de conta com URL pública); chave `goog_` e RevenueCat
+B1–B7 quando a Play liberar; reserva da IA; camadas 3 e 4.
