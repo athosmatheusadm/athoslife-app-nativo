@@ -1703,6 +1703,12 @@ export const en: Mensagens = {
 
   entrar: {
     inicio: {
+      tituloAntes: 'Start',
+      tituloDestaque: 'your way.',
+      subtitulo: 'Your health journey starts here.',
+      rodapeAntes: 'By continuing, you agree to our',
+      rodapeE: 'and',
+      rodapeDepois: '.',
       google: 'Continue with Google',
       email: 'Continue with email',
       ultimo: 'Last used',

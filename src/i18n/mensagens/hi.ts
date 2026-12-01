@@ -1710,6 +1710,12 @@ export const hi: Mensagens = {
 
   entrar: {
     inicio: {
+      tituloAntes: 'अपने तरीके से',
+      tituloDestaque: 'शुरू करें।',
+      subtitulo: 'आपकी सेहत का सफ़र यहीं से शुरू होता है।',
+      rodapeAntes: 'जारी रखकर, आप हमारी',
+      rodapeE: 'और',
+      rodapeDepois: ' से सहमत होते हैं।',
       google: 'Google से जारी रखें',
       email: 'ईमेल से जारी रखें',
       ultimo: 'पिछली बार इस्तेमाल',

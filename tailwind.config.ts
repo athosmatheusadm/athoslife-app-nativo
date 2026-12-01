@@ -57,6 +57,15 @@ export default {
          * vermelha num lugar e azul no outro). Nenhuma é vermelho: macro não
          * é erro. Contraste ≥ 4,5:1 sobre o fundo nos dois modos (WCAG AA).
          */
+        /**
+         * Tela de entrada (01/12): fundo e lima tirados da arte do dono, pra
+         * o texto e os botões continuarem a ilustração sem emenda. A tela é
+         * sempre escura, mesmo no modo claro do celular.
+         */
+        login: {
+          fundo: v('login-fundo'),
+          lima: v('login-lima'),
+        },
         macro: {
           proteina: v('macro-proteina'),
           carbo: v('macro-carbo'),

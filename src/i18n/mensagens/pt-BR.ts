@@ -1717,6 +1717,12 @@ export const ptBR = {
 
   entrar: {
     inicio: {
+      tituloAntes: 'Comece do',
+      tituloDestaque: 'seu jeito.',
+      subtitulo: 'Sua jornada de saúde começa aqui.',
+      rodapeAntes: 'Ao continuar, você concorda com nossos',
+      rodapeE: 'e',
+      rodapeDepois: '.',
       google: 'Continuar com Google',
       email: 'Continuar com e-mail',
       ultimo: 'Último usado',

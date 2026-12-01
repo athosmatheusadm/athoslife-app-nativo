@@ -1,27 +1,26 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { authRepository } from '@data/repositories/authRepository'
-import { googleDisponivel, LoginCancelado } from '@data/auth/googleLogin'
+import { LoginCancelado } from '@data/auth/googleLogin'
 import { lembrarLogin, ultimoLogin, type MetodoLogin } from '@data/auth/ultimoLogin'
 import { useI18n } from '@/i18n/I18nProvider'
 
 /**
- * Tela de entrada (dono, 01/12/2026). Uma tela só pra entrar e pra criar
- * conta: ilustração de ponta a ponta (~55%), logo, "Continuar com Google" e
- * o link "Continuar com e-mail" (abre /login/email). Sem Apple: o app é só
- * da Play Store.
+ * Tela de entrada (dono, 01/12/2026), igual à montagem dele: a arte dos 3
+ * Lifes com o logo, "Comece do seu jeito.", "Continuar com Google" e o link
+ * "Continuar com e-mail" (abre /login/email), rodapé com Termos e Política.
+ * Uma tela só pra entrar e criar conta. Sem Apple: o app é só da Play Store.
  *
  * Sem navegação manual pro /home: o SessionProvider recebe a sessão e o
  * RequireAnon redireciona sozinho.
  *
- * Imagem: public/assets/login-hero.png (do dono). Enquanto não existir, cai
- * no Life sobre o brilho da marca.
+ * Arte: public/assets/login-hero.webp, recorte da imagem do dono até o logo.
+ * Título e frase são texto (6 idiomas), não fazem parte da imagem.
  */
 export function Login() {
   const { m } = useI18n()
   const t = m.entrar.inicio
   const [ultimo] = useState<MetodoLogin | null>(() => ultimoLogin())
-  const [heroFalhou, setHeroFalhou] = useState(false)
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -41,62 +40,52 @@ export function Login() {
   }
 
   const selo = (
-    <span className="pointer-events-none absolute -top-2.5 right-3 rounded-md bg-content-hi px-2 py-0.5 text-micro font-semibold text-surface-1 shadow-sm ring-2 ring-surface-1">
+    <span className="pointer-events-none absolute -top-2.5 right-5 rounded-md bg-white px-2 py-0.5 text-micro font-semibold text-login-fundo shadow-sm ring-2 ring-login-fundo">
       {t.ultimo}
     </span>
   )
-  const botao = 'relative flex h-[52px] w-full items-center justify-center gap-3 rounded-[14px] px-4 text-base font-semibold transition-transform active:scale-[0.98] disabled:opacity-60'
+  const botao = 'relative flex h-[52px] w-full items-center justify-center gap-3 rounded-pill px-4 text-base font-semibold transition-transform active:scale-[0.98] disabled:opacity-60'
 
   return (
-    <main className="flex min-h-full flex-col bg-surface-1">
-      <div className="relative h-[55svh] w-full flex-none overflow-hidden">
-        {heroFalhou ? (
-          <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_45%,rgb(var(--c-brand)/0.28),transparent_65%)] pt-safe-t">
-            <img src="/life/normal.webp" alt="" className="h-3/5 object-contain animate-rise" />
-          </div>
-        ) : (
-          <img src="/assets/login-hero.png" alt="" onError={() => setHeroFalhou(true)} className="h-full w-full object-cover" />
-        )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-b from-transparent to-surface-1" aria-hidden="true" />
-      </div>
+    <main className="relative flex min-h-full flex-col overflow-hidden bg-login-fundo text-white">
+      {/* Brilho verde no canto de baixo, como na arte. */}
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-login-lima/15 blur-3xl" aria-hidden="true" />
 
-      <div className="flex flex-1 flex-col px-6 pb-safe-b">
-        <h1 className="-mt-4 flex items-center justify-center gap-2.5 text-3xl font-bold text-content-hi animate-rise">
-          <img src="/assets/icone-app.png" alt="" className="h-10 w-10 rounded-[22%]" />
-          <span>
-            athos<span className="text-brand">life</span>
-          </span>
+      {/* Arte do dono (01/12) já com o logo ATHOSlife; termina no verde do fundo. */}
+      <img
+        src="/assets/login-hero.webp"
+        alt="ATHOSlife"
+        width={940}
+        height={900}
+        className="block h-auto w-full flex-none"
+      />
+
+      <div className="relative flex flex-1 flex-col px-6 pb-safe-b">
+        <h1 className="mt-4 text-center text-[2rem] font-extrabold leading-tight animate-rise">
+          {t.tituloAntes}{' '}
+          <span className="italic text-login-lima underline decoration-login-lima decoration-[3px] underline-offset-[6px]">{t.tituloDestaque}</span>
         </h1>
+        <p className="mt-3 text-center text-base text-white/70">{t.subtitulo}</p>
 
         <div className="mt-8 flex flex-col gap-3">
-          {googleDisponivel ? (
-            <>
-              <button type="button" disabled={carregando} onClick={() => void entrarGoogle()} className={`${botao} bg-content-hi text-surface-1`}>
-                <IconeGoogle />
-                {carregando ? t.entrando : t.google}
-                {ultimo === 'google' && selo}
-              </button>
-              <Link
-                to="/login/email"
-                className="relative mx-auto flex min-h-12 items-center px-4 text-base font-semibold text-content-mid active:text-content-hi"
-              >
-                {t.email}
-                {ultimo === 'email' && <span className="ml-2 rounded-md bg-content-hi px-2 py-0.5 text-micro font-semibold text-surface-1">{t.ultimo}</span>}
-              </Link>
-            </>
-          ) : (
-            <Link to="/login/email" className={`${botao} bg-content-hi text-surface-1`}>
-              {t.email}
-              {ultimo === 'email' && selo}
-            </Link>
-          )}
+          <button type="button" disabled={carregando} onClick={() => void entrarGoogle()} className={`${botao} bg-white text-login-fundo`}>
+            <IconeGoogle />
+            {carregando ? t.entrando : t.google}
+            {ultimo === 'google' && selo}
+          </button>
+          <Link to="/login/email" className="relative mx-auto flex min-h-12 items-center px-4 text-base font-semibold text-white active:text-white/70">
+            {t.email}
+            {ultimo === 'email' && <span className="ml-2 rounded-md bg-white px-2 py-0.5 text-micro font-semibold text-login-fundo">{t.ultimo}</span>}
+          </Link>
           {erro && <p role="alert" className="text-center text-sm font-medium text-accent-danger">{erro}</p>}
         </div>
 
-        <footer className="mt-auto flex items-center justify-center gap-1 pb-3 pt-8 text-micro text-content-hi opacity-50">
-          <Link to="/politica-de-privacidade" className="px-1 py-3">{t.politica}</Link>
-          <span aria-hidden="true">·</span>
-          <Link to="/termos" className="px-1 py-3">{t.termos}</Link>
+        <footer className="mt-auto pb-4 pt-8 text-center text-micro leading-5 text-white/60">
+          {t.rodapeAntes}{' '}
+          <Link to="/termos" className="inline-block py-1 text-login-lima">{t.termos}</Link>{' '}
+          {t.rodapeE}{' '}
+          <Link to="/politica-de-privacidade" className="inline-block py-1 text-login-lima">{t.politica}</Link>
+          {t.rodapeDepois}
         </footer>
       </div>
     </main>

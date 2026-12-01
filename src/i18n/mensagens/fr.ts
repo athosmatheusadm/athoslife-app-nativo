@@ -1709,6 +1709,12 @@ export const fr: Mensagens = {
 
   entrar: {
     inicio: {
+      tituloAntes: 'Commence à',
+      tituloDestaque: 'ta façon.',
+      subtitulo: 'Ton parcours santé commence ici.',
+      rodapeAntes: 'En continuant, tu acceptes nos',
+      rodapeE: 'et notre',
+      rodapeDepois: '.',
       google: 'Continuer avec Google',
       email: "Continuer avec l'e-mail",
       ultimo: 'Dernier utilisé',

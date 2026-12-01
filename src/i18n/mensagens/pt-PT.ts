@@ -1717,6 +1717,12 @@ export const ptPT = {
 
   entrar: {
     inicio: {
+      tituloAntes: 'Começa à',
+      tituloDestaque: 'tua maneira.',
+      subtitulo: 'A tua jornada de saúde começa aqui.',
+      rodapeAntes: 'Ao continuar, concordas com os nossos',
+      rodapeE: 'e a',
+      rodapeDepois: '.',
       google: 'Continuar com Google',
       email: 'Continuar com e-mail',
       ultimo: 'Último usado',

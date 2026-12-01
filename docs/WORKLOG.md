@@ -6644,3 +6644,12 @@ com APK assinado pela chave de upload. Ver no aparelho: tela, selo, teclado.
   chave de upload aceitas no Firebase. ID Web já no código (19d4fd0).
   APK de teste assinado com a chave de upload: `~/android-tools/gerar-apk-teste.sh`
   (compila numa cópia em `~/athos-build` por falta de RAM).
+- (01/12, tarde) Tela de entrada refeita **igual à montagem do dono**: arte
+  dele (`public/assets/login-hero.webp`, recorte até o logo ATHOSlife),
+  "Comece do *seu jeito.*" + "Sua jornada de saúde começa aqui." como texto
+  (6 idiomas), Google branco em pílula, link de e-mail, rodapé "Ao continuar…
+  Termos de Uso e Política de Privacidade" com links em lima. Tokens novos
+  `login-fundo` (1 30 19) e `login-lima` (135 227 1), tirados da arte; tela
+  sempre escura. Sem Apple (dono descartou por enquanto).
+- Pendente do dono: tabela Grátis x Premium no estilo da imagem dele (sugeri
+  arte só com os 3 Lifes no topo + tabela em texto; aguardando ok/arte).
