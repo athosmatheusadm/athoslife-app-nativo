@@ -6579,3 +6579,21 @@ guia quando a Play liberar.
 `android-build.yml`, que precisa dos secrets da keystore no repo); site 401
 (política/exclusão de conta com URL pública); chave `goog_` e RevenueCat
 B1–B7 quando a Play liberar; reserva da IA; camadas 3 e 4.
+
+## 2026-12-01 — PR #12 na main, AAB segurado pro Natal, skin do Life
+
+- `main` = b7a2e5b (PR #12, fast-forward, ok do dono).
+- **AAB segurado** (dono): sai junto com a versão de Natal + correções.
+- `.wslconfig` criado em `C:\Users\Auto Clima\` (memory=3GB, swap=6GB): o PC
+  tem só 4 GB no total. Vale depois de `wsl --shutdown`. Se não compilar,
+  usar o workflow `android-build.yml`.
+- Branch **`natal-e-correcoes`** (no GitHub), commit d3601fb: Life com skin
+  não mostra mais o verde parado antes da cor; cor/acessório reenviados no
+  "pronto"; `foco.html` só avisa pronto depois da textura da auréola. Falta
+  ver no APK.
+
+**Pendências:** dono explicar o bug "acessório preso à cor" (no código a
+auréola não pega a cor da pele; cor e auréola só se ligam pela trava de
+Fundador); dono dizer o que entra no Natal (receitas com tema `natal` no
+banco? gorro no Life? tema visual?); depois AAB; reserva da IA segurada;
+site 401; RevenueCat quando a Play liberar.
