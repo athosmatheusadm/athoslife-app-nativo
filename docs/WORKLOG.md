@@ -6639,3 +6639,8 @@ pôr o ID no app; SHA-1 da chave de upload (`C9:FE:9F:00:B6:F8:8B:4A:50:39:
 AAB na Play, o SHA-1 da "chave de assinatura do app" também. O APK de teste
 do GitHub (debug, chave aleatória) **não** consegue entrar com Google: testar
 com APK assinado pela chave de upload. Ver no aparelho: tela, selo, teclado.
+- (01/12, mais tarde) Google **ligado no Supabase** (ID Web `1024491310815-lcvj…`,
+  sem segredo, nonce conferido; com autorização do dono). SHA-1 e SHA-256 da
+  chave de upload aceitas no Firebase. ID Web já no código (19d4fd0).
+  APK de teste assinado com a chave de upload: `~/android-tools/gerar-apk-teste.sh`
+  (compila numa cópia em `~/athos-build` por falta de RAM).
