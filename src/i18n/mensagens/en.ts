@@ -1566,7 +1566,7 @@ export const en: Mensagens = {
         aparelho_ja_usou: 'This device already used the free trial on another account — here you stay on the free plan.',
         conta_ja_usou: 'This account already used the free trial.',
         email_descartavel: "The free trial isn't available for temporary emails. With a personal email it starts right away.",
-        email_nao_confirmado: 'Confirm your email with the code we sent and open the app again to unlock 3 days of Premium.',
+        email_nao_confirmado: 'Confirm your email with the code we sent and open the app again to unlock your free Premium trial.',
       },
       loja: {
         mensal: 'Monthly',

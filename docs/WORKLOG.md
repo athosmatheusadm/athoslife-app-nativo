@@ -6663,3 +6663,39 @@ com APK assinado pela chave de upload. Ver no aparelho: tela, selo, teclado.
   (6 idiomas); números iguais aos de antes (limite_ia). Mesma branch
   `login-novo`. Falta ver no APK (APK novo foi interrompido por falta de
   memória; recompilar com o PC livre).
+
+## 2026-12-02 — Lista de espera do site: segurança + 7 dias pra quem entra
+
+- Site (Higgsfield, `athoslife.higgsfield.app`, commit 39ebdef no repo do
+  Higgsfield, deploy feito). Continua dando **401 ao público**: só abre com
+  `publish_website`, que também lista no feed da comunidade. O dono **já
+  aceitou o feed**, mas quer ver o site antes de publicar.
+- Formulário grava no Supabase (`entrar_na_sala` → `pre_registros`; tabela
+  sem leitura pública, RLS sem política). Melhorias:
+  - resposta **sempre igual** (antes "você já está na lista" deixava
+    descobrir se um e-mail estava lá); site mostra "Pronto, você está na
+    lista! Já somos N";
+  - campo invisível pega-robô (`.mel`) + limite no banco: 5 tentativas por
+    IP/hora (IP só em hash, apagado em 1 dia) e 300 inscrições novas por
+    10 min → erro `muitas_tentativas` com texto próprio;
+  - aviso embaixo do botão: e-mail só pra avisar do lançamento/bônus +
+    link da Política; `aceitou_contato = true` gravado;
+  - **7 dias grátis pra quem entra na lista, 3 sem a lista** (decisão do
+    dono): textos do site nos 4 idiomas; o preço Fundador não fala mais de
+    teste grátis.
+  - **Bug achado:** a versão em inglês do site tinha o script inteiro
+    quebrado (apóstrofo de "Couldn't" dentro de string JS): formulário e
+    animações não funcionavam em inglês. Corrigido com ’.
+- Migração `db/athoslife_lista_espera_segura_migration.sql` **APLICADA**
+  (autorização do dono): `entrar_na_sala` nova, tabela
+  `pre_registros_tentativas`, `liberar_teste_gratis` dá 7 dias se o e-mail
+  da conta está em `pre_registros`. Teste com rollback: novo e repetido
+  respondem igual; 6ª tentativa do mesmo IP bloqueada.
+- App: `email_nao_confirmado` não fala mais "3 dias" (6 idiomas).
+  typecheck ok.
+
+**Pendências:** dono ver o site e dar o ok → `publish_website`; bônus da
+lista (cor do Life / conquista Apoiador Anjo) ainda **não é entregue** no
+app pra quem está em `pre_registros` (só o teste de 7 dias); cópia local do
+site em `~/athoslife-site-backup` está desatualizada (fonte é o repo do
+Higgsfield).

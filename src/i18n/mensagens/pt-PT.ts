@@ -1580,7 +1580,7 @@ export const ptPT = {
         aparelho_ja_usou: 'Este aparelho já usou o teste grátis noutra conta — aqui continuas no plano grátis.',
         conta_ja_usou: 'Esta conta já usou o teste grátis.',
         email_descartavel: 'O teste grátis não vale para e-mails temporários. Com um e-mail pessoal fica ativo na hora.',
-        email_nao_confirmado: 'Confirma o teu e-mail com o código que enviámos e abre a app de novo para libertar os 3 dias de Premium.',
+        email_nao_confirmado: 'Confirma o teu e-mail com o código que enviámos e abre a app de novo para libertar o teu teste grátis do Premium.',
       },
       loja: {
         mensal: 'Mensal',

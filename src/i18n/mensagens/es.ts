@@ -1566,7 +1566,7 @@ export const es: Mensagens = {
         aparelho_ja_usou: 'Este dispositivo ya usó la prueba gratis en otra cuenta — aquí sigues en el plan gratis.',
         conta_ja_usou: 'Esta cuenta ya usó la prueba gratis.',
         email_descartavel: 'La prueba gratis no vale para correos temporales. Con un correo personal sale al instante.',
-        email_nao_confirmado: 'Confirma tu correo con el código que te enviamos y abre la app de nuevo para liberar 3 días de Premium.',
+        email_nao_confirmado: 'Confirma tu correo con el código que te enviamos y abre la app de nuevo para liberar tu prueba gratis de Premium.',
       },
       loja: {
         mensal: 'Mensual',
