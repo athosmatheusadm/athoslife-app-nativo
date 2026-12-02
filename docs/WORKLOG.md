@@ -6699,3 +6699,12 @@ lista (cor do Life / conquista Apoiador Anjo) ainda **não é entregue** no
 app pra quem está em `pre_registros` (só o teste de 7 dias); cópia local do
 site em `~/athoslife-site-backup` está desatualizada (fonte é o repo do
 Higgsfield).
+
+**Lista do dono pra entregar o site hoje (02/12):**
+1. Ver o site logado no Higgsfield (athoslife.higgsfield.app) e aprovar.
+2. Dar o ok → Claude roda `publish_website` (abre ao público + feed).
+3. Testar do celular, fora da conta do Higgsfield: entrar na lista com um
+   e-mail real seu.
+4. Decidir: entregar cor + Apoiador Anjo no app antes de divulgar, ou
+   divulgar já (os 7 dias já funcionam).
+5. Token novo do GitHub pra subir o 699fb34 (`login-novo`).
