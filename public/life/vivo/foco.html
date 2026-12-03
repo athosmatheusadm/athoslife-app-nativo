@@ -939,7 +939,7 @@ void main(){
     gl.uniform4f(U.uIrisRad,...(E?[...E.L.rr,...E.R.rr]:[1,2,1,2]));
     gl.uniform3f(U.uTopL,...(E?E.L.top:NOTOP));gl.uniform3f(U.uTopR,...(E?E.R.top:NOTOP));
     gl.uniform2f(U.uTh,E?E.L.th||24:24,E?E.R.th||24:24);gl.uniform2f(U.uSkinL,...(E?E.L.skin:[0,0]));gl.uniform2f(U.uSkinR,...(E?E.R.skin:[0,0]));
-    gl.uniform1f(U.uLidMode,v.lidMode);gl.uniform1f(U.uRecolor,v.base||v.medal?0:1);gl.uniform1f(U.uPele,(v.base||v.medal)?(S.cor||0):0);
+    gl.uniform1f(U.uLidMode,v.lidMode);gl.uniform1f(U.uRecolor,v.base||v.medal?0:1);gl.uniform1f(U.uPele,S.cor||0);/* 03/12: skin em todas as versões (chef e treino ficavam verdes) */
     gl.uniform1f(U.uTime,A.t);gl.uniform1f(U.uLevel,v.medal?S.gold:(v.thermo?S.level:0));gl.uniform1f(U.uGlint,v.medal?1:0);gl.uniform1f(U.uWave,reduce?0:5);
     const EX=S.exCur&&S.exK>0&&EXI[S.exCur]&&EXI[S.exCur].ver===(v.ver||v.id)&&EXI[S.exCur].tg?EXI[S.exCur]:null;
     const CL=v.closed?(v.closed.shared||v.closed):null; let lidA=E?A.lid:0, hap=v.base?S.happy:0;

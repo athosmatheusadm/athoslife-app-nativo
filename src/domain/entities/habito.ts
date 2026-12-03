@@ -209,8 +209,9 @@ function diasEntre(deISO: string, ateISO: string): number {
  * Hábito novo, sem recaída nenhuma, começa verde: começo não é recaída
  * (dono, 30/10 — o Life ficava roxo desde o 1º dia).
  */
-export function statusHabito(h: Pick<Habito, 'streakAtual' | 'ultimaRecaida'>): StatusHabito {
-  return h.ultimaRecaida !== null && h.streakAtual <= 3 ? 'atencao' : 'firme'
+export function statusHabito(h: Pick<Habito, 'streakAtual' | 'ultimaRecaida'>, hoje: string = dataLocalISO()): StatusHabito {
+  // Dias desde o último "cedi" (não o streak: em hábito de construir ele só sobe com check-in).
+  return h.ultimaRecaida !== null && diasEntre(dataLocalISO(h.ultimaRecaida), hoje) <= 3 ? 'atencao' : 'firme'
 }
 
 export function progressoConquista(streak: number, meta: number): number {
@@ -226,8 +227,8 @@ export function faltamParaConquista(streak: number, meta: number): number {
 
 /**
  * "Termômetro" do Life: nível agregado de bem-estar do usuário nos hábitos,
- * 0 (preocupante, roxo) a 100 (tranquilo, verde). Usa só o streak — que já
- * zera sozinho numa recaída (ver habitosRepository) — sem inventar peso novo.
+ * 0 (preocupante, roxo) a 100 (tranquilo, verde). Conta os dias desde o
+ * último tropeço ("cedi"), em qualquer tipo de hábito.
  * 14 dias depois da recaída (mesmo marco de proximaConquista) volta ao
  * "tranquilo total". Hábito sem recaída nenhuma conta como tranquilo: o
  * começo de um hábito não é motivo de preocupação.
@@ -247,11 +248,16 @@ export function nivelBemEstar(
   if (habitos.length === 0) return 100
   const desde = somarDias(hoje, -13)
   const soma = habitos.reduce((acc, h) => {
-    if (h.ultimaRecaida === null || h.streakAtual >= 14) return acc + 100
+    if (h.ultimaRecaida === null) return acc + 100
+    // Dias firme = dias desde o último "cedi" (03/12: antes era o streak, que
+    // em hábito de construir só sobe com "Fiz hoje" — sem check-in o roxo
+    // ficava pra sempre, mesmo meses depois do tropeço).
+    const firme = Math.max(0, diasEntre(dataLocalISO(h.ultimaRecaida), hoje))
+    if (firme >= 14) return acc + 100
     const tropecos = eventos.filter((e) => e.vicioId === h.id && e.tipo === 'tropeco' && e.data >= desde).length
     const roxo = ROXO_POR_TROPECOS[Math.min(Math.max(tropecos, 1), 4)]!
     // Volta ao verde aos poucos: 14 dias firme apagam o roxo todo.
-    return acc + 100 - roxo * (1 - h.streakAtual / 14)
+    return acc + 100 - roxo * (1 - firme / 14)
   }, 0)
   return Math.round(soma / habitos.length)
 }
