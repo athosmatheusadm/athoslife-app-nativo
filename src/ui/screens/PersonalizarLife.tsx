@@ -39,7 +39,14 @@ export function PersonalizarLife() {
 
   useEffect(() => {
     void meuNumeroFundador().then((n) => setEhFundador(n !== null)).catch(() => setEhFundador(false))
-    void profileRepository.minhasCoresLife().then(setCores)
+    void profileRepository.minhasCoresLife().then((c) => {
+      setCores(c)
+      // Skin escolhida no site acabou de ser entregue (conta que já existia): o Life já veste ela.
+      if ((c.bonus === 'amarelo' || c.bonus === 'rosa') && profile?.lifeCor == null) {
+        setCor(c.bonus)
+        void refresh()
+      }
+    })
   }, [])
 
   const admin = Boolean(profile?.isAdmin)

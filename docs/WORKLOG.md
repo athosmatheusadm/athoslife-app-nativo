@@ -6836,3 +6836,16 @@ APK novo.
 2. Decidir onde publicar: Higgsfield ou Vercel.
 3. Na Vercel, trocar SEU-DOMINIO no sitemap.
 4. Aplicar a migração das cores junto com o APK novo.
+
+## 2026-12-03 (noite) — skin escolhida no site, skin em todas as telas, roxo de Hábitos
+
+**Mudou**
+- Site (Higgsfield a61307e; pacote Vercel no PC atualizado): bônus vira "skin exclusiva"; sem "(sem a lista são 3)"; selo no topo com os rostinhos amarelo/rosa; no formulário a pessoa **escolhe a skin** (cartões amarela/rosa, obrigatório) e ela vai junto com o e-mail (`p_cor`). 6 idiomas.
+- Banco (APLICADA 03/12, ok do dono "a pessoa escolhe no site"): `db/athoslife_lista_cor_escolhida_migration.sql` — `pre_registros.cor_escolhida` + `entrar_na_sala(..., p_cor)`. Primeira escolha vale. Compatível com o site antigo.
+- `db/athoslife_cor_bonus_lista_migration.sql` (NÃO aplicada; vai com o APK): conta nova com e-mail da lista nasce com a skin do site (trigger `perfil_novo_cor_da_lista`); conta que já existia recebe em `minhas_cores_life()` (agora plpgsql, entrega uma vez). Personalizar o Life atualiza o Life quando isso acontece.
+- `public/life/vivo/foco.html`: skin aplicada em todas as versões do Life (chef da Dieta e treino ficavam sempre verdes).
+- `nivelBemEstar` / `statusHabito`: roxo e "Momento de atenção" contam dias desde o último cedi (hábito de construir sem "Fiz hoje" ficava roxo pra sempre — era o caso da meditação do dono).
+
+**Validado**: migração do site testada com rollback e pela API pública (linhas de teste apagadas); migração do app testada com rollback (conta existente → rosa, conta nova → amarela, bônus marcado entregue); frames do foco.html com skin em chef/treino; curva do roxo 70→81 em 5 dias, verde no 14º; typecheck e build ok.
+
+**Pendências**: push do GitHub (token expirado); aplicar a migração de cores junto do APK novo; publicar o site na Vercel (login por device code não completou); prévia privada do site: artifact 0e6692b1.
