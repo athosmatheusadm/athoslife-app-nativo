@@ -6708,3 +6708,56 @@ Higgsfield).
 4. Decidir: entregar cor + Apoiador Anjo no app antes de divulgar, ou
    divulgar já (os 7 dias já funcionam).
 5. Token novo do GitHub pra subir o 699fb34 (`login-novo`).
+
+## 2026-12-03 — Lembretes criados pelo Life no chat (branch `lembretes-life`)
+
+**Problema (conta knt, 03/12 14:03):** o Life respondeu "Não consigo
+acionar o salvamento nem criar um lembrete por aqui". Não existia lembrete
+pelo chat. Observação: o `programar` já ia em `recursos`; o Life desistiu do
+pedido todo por causa da parte do lembrete.
+
+**O que mudou:**
+- **Banco:** `db/athoslife_lembretes_life_migration.sql` (**NÃO APLICADA**).
+  - Tabelas `life_lembretes` e `life_lembretes_toques`, com RLS, travas de
+    hora (7h–22h) e teto de 40 por pessoa.
+  - Função `life_lembretes_ignorados` (só service_role).
+  - Chaves `lembretes_chat` e `rotina_push` em `life_config`.
+- **ai-proxy** (precisa deploy):
+  - Ferramenta `criar_lembrete`, só quando o app manda
+    `recursos: ['lembretes']`. Propõe um cartão e nada grava antes do ok.
+  - Ferramenta `ajustar_lembretes`: "chama menos" ou desligar, com
+    confirmação.
+  - Horário aprendido: ≥5 registros da refeição em 14 dias → mediana −12 min.
+    Sem histórico, usa as faixas do scanner.
+  - Água: intervalo pela meta e pelo tamanho do copo, entre 1 h e 3 h, numa
+    janela de horário.
+  - Tipo ignorado 3 dias seguidos → o Life oferece reduzir, na abertura ou
+    no chat.
+  - Lógica em `ai-proxy/lembretes.ts`, com 10 testes.
+- **life-push** (precisa deploy):
+  - Teto de 6 por dia contando push + lembretes; silêncio 22h–7h.
+  - Não manda se ela registrou algo na última hora.
+  - Regra nova "rotina": puxa conversa 30–75 min depois do horário típico
+    de uma refeição sem registro. Respeita pausa e `life_config`.
+- **App:**
+  - Cartão `LembretesNoChat`: seletor de hora do sistema, −15/+15,
+    repetição, intervalo da água e "Acompanhar refeição"; botões Confirmar
+    tudo / Agora não, e Desfazer depois.
+  - Agendamento local nos ids 960–970k (`lembretesLife.ts`). O lembrete do
+    dia do mesmo tipo não dobra.
+  - ✓ "Comi" na notificação registra a refeição programada.
+  - Seção "Criados pelo Life no chat" em Notificações: liga/desliga, exclui,
+    chave geral.
+  - Textos nos 6 idiomas; tabelas novas no "baixar meus dados".
+
+**Validado:** typecheck, build e testes das funções (209 passando, incluindo
+os novos). A regra de agendamento do app foi testada à parte.
+
+**Pendências, nesta ordem:**
+1. Aplicar a migração (precisa do ok do dono).
+2. Deploy de `ai-proxy` e `life-push`, depois `node scripts/smoke-life.mjs`.
+3. Conversa de verdade na conta QA: pedir lembrete e conferir o cartão e a
+   linha no banco.
+4. APK: lembrete para daqui a 5 min, fechar o app e ver a notificação chegar.
+   Conferir a linha no banco e a tela Notificações.
+5. Merge do PR só depois do item 1 (banco primeiro).

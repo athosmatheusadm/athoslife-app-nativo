@@ -43,6 +43,7 @@ import {
   type TipoFixo as TipoPlanejavel,
 } from './programar.ts'
 import { acharHabito, lerHora, TXT_TROPECO, type HabitoEvitar } from './tropeco.ts'
+import * as LB from './lembretes.ts'
 import {
   acharExercicio, decidirDor, diaDaData, lerDia, lerDias, montarSeries, nomeDias, nomeLocal, TXT_TREINO,
   type DiaSemana, type ExercicioCatalogo, type Local, type SerieDetalhe,
@@ -868,6 +869,8 @@ const ACAO_COMIDA = `- registrar_alimentos: quando a pessoa contar o que comeu p
 const ACAO_PROGRAMAR = `- programar_refeicao: quando ela pedir pra deixar comida no lugar hoje ou num dia que vem ("põe pão com ovo no café de amanhã", "deixa os jantares de quarta e sexta prontos", "deixa amanhã igual a hoje"), inclusive uma ideia que você deu e ela aceitou. Se a conversa já diz o dia e a refeição, use e diga as datas; se não der pra saber, pergunte uma vez, curto ("Em quais dias, e no jantar?"). Pra repetir o que ela já comeu, use copiar_de. Fica apagadinho na Dieta e ela toca no ✓ da refeição quando comer — explique isso uma vez. O app mostra um cartão pra conferir; não diga que colocou.
 - Se o contexto tem "Plano de referência de dieta", cada dia da Dieta JÁ mostra esse plano apagadinho em cada refeição, com o ✓ pra registrar. Quando ela quiser "o dia de amanhã no lugar" e tiver plano, diga isso (não precisa programar nada); use programar_refeicao só pra trocar ou acrescentar algo.`
 const ACAO_EMOCIONAL = `- pausar_life_hoje: ver PAUSA DO DIA.`
+const ACAO_LEMBRETE = `- criar_lembrete: você PODE lembrar ela de coisas, com notificação no celular. Quando ela pedir ("me lembra das refeições", "me avisa da água a partir das 13h", "me lembra do treino", "daqui a 5 minutos me lembra de…") ou aceitar um lembrete que você ofereceu, chame nesta resposta, com todos os lembretes do pedido de uma vez. Nunca diga que não consegue lembrar ou avisar. Se ela pediu pra deixar comida no lugar E lembrar, mande a comida em itens de cada refeição: o mesmo cartão programa e lembra. Ofereça lembrete quando ajudar de verdade (dia corrido, esquece de beber água, pula refeição), no máximo uma vez na conversa. O app mostra o cartão com os horários pra ela ajustar e confirmar: escreva só uma frase curta junto (ex.: "Fechado, do almoço até a noite eu tô contigo."), sem listar os horários e sem dizer que criou, agendou ou salvou. O Life manda no máximo 6 avisos por dia e nada entre 22h e 7h.
+- ajustar_lembretes: ela quer menos lembretes seus ou parar algum, ou aceitou a sua oferta de chamar menos.`
 
 
 /**
@@ -875,7 +878,7 @@ const ACAO_EMOCIONAL = `- pausar_life_hoje: ver PAUSA DO DIA.`
  * `programar`: o app sabe mostrar o cartão de "deixar no lugar" (APK novo);
  * no antigo o Life não oferece dia futuro (senão promete um cartão que não aparece).
  */
-function montarPromptLife(assuntos: Set<Assunto>, programar = false, comparar = false): string {
+function montarPromptLife(assuntos: Set<Assunto>, programar = false, comparar = false, lembretes = false): string {
   const comida = assuntos.has('comida')
   const treino = assuntos.has('treino')
   const acoes = [
@@ -883,6 +886,7 @@ function montarPromptLife(assuntos: Set<Assunto>, programar = false, comparar = 
     assuntos.has('habitos') ? '- registrar_tropeco e marcar_habito: ver HÁBITOS.' : '',
     treino ? '- adicionar_exercicio, copiar_treino e treino_rapido: ver TREINO.' : '',
     treino && comparar ? ACAO_COMPARAR : '',
+    lembretes ? ACAO_LEMBRETE : '',
   ]
     .filter(Boolean).join('\n')
   // O que muda por conversa vai DEPOIS do PROMPT_BASE, que fica idêntico em
@@ -1416,6 +1420,8 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
   // 2 e 3 juntos (Fase 7): as leituras que não dependem da cota já saem enquanto
   // ela é conferida — antes eram umas 8 idas ao banco em fila.
   const hojeLocal = hojeNoFuso(loc.fuso)
+  // Lembretes pelo chat (03/12): só no app que tem o cartão e com o interruptor ligado.
+  const pedeLembretes = Array.isArray(corpo.recursos) && corpo.recursos.includes('lembretes')
   const histP = sb.from('life_chat_mensagens')
     .select('autor, texto, resumo, criado_em')
     .eq('user_id', userId)
@@ -1434,6 +1440,7 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
     contextoAlo(sb, userId).catch(() => ''),
     lerResumos(sb, userId, hojeLocal),
     principalPausado(sb),
+    pedeLembretes ? contextoLembretes(sb, userId, hojeLocal, loc.idioma).catch(() => SEM_LEMBRETES) : Promise.resolve(SEM_LEMBRETES),
   ])
   leituras.catch(() => {}) // cota recusada: ninguém espera por elas
 
@@ -1455,7 +1462,7 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
   const cota = cotaHoje
 
   // 3. Histórico (do banco, não do cliente) + contexto do usuário.
-  const [histRes, ctxDia, { pago, gasto: gastoMes }, consentimento, padroes, falas, checkinsDia, alo, resumos, principalFora] = await leituras
+  const [histRes, ctxDia, { pago, gasto: gastoMes }, consentimento, padroes, falas, checkinsDia, alo, resumos, principalFora, lembretesCtx] = await leituras
   const economia = pago && (cota.usados > PENSAR_MSGS_DIA || gastoMes > TETO_MES_USD)
   const perfil = pago ? PERFIL_PAGO : PERFIL_GRATIS
   const brutas = ((histRes.data ?? []) as MensagemSalva[]).reverse()
@@ -1527,11 +1534,12 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
     ? await catalogoCozinha(sb, userId, loc.idioma, pago, falaDaPessoa)
     : null
   // Começo fixo (regras + módulos do assunto + ações): igual pra todo mundo → cache.
-  const fixoBase = montarPromptLife(assuntos, programar, comparar)
+  const fixoBase = montarPromptLife(assuntos, programar, comparar, lembretesCtx.ligado)
   const fixo = montarAqui ? fixoBase.split(REGRA_PLANO_BOTAO).join(REGRA_PLANO_AQUI) : fixoBase
   const sistema =
     `${blocoCultura(loc).replace(/^\n+/, '')}${montarAqui ? cozinha.replace(', no chat da Dieta', ', que abre nesta conversa') : cozinha}\n\n${foco}\n\nCONTEXTO DO USUÁRIO AGORA:\n${contexto}${checkinsHoje}` +
     blocoSituacao(leitura) +
+    lembretesCtx.linha +
     linhaDiaLeve(corpo.dia_leve) +
     adaptativo +
     (consentimento === true && resumos ? blocoResumos(resumos, hojeLocal) : '') +
@@ -1555,7 +1563,7 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
   // Papo leve ("oi, tudo bem?") nunca vira cartão (25/11: voltou com o do café da manhã).
   const ferramentas = leitura.situacao === 'papo_leve'
     ? null
-    : ferramentasPara(assuntos, programar, comparar, pedeRepetir(mensagem) || pedeRepetir(ultimaDoLife))
+    : ferramentasPara(assuntos, programar, comparar, pedeRepetir(mensagem) || pedeRepetir(ultimaDoLife), lembretesCtx.ligado)
   const rascunho = aoRascunho
     ? novoRascunho((t) => violaPrescricao(t) || pareceReceitaCompleta(t), aoRascunho)
     : null
@@ -1625,6 +1633,9 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
       : resposta && !violaPrescricao(resposta) ? resposta : feito.acolhimento ?? ''
     resposta = acolhimento && feito.nomeHabito
       ? `${acolhimento} ${TXT_TROPECO[loc.idioma].oferta(feito.nomeHabito)}`
+      // Cartão de lembretes (03/12): a frase do Life fica, se não promete o que não fez.
+      : feito.status === 'lembretes_propostos' && LB.textoDoModeloServe(resposta) && !violaPrescricao(resposta)
+      ? resposta
       : feito.resposta
     acao = feito.acao
     status = feito.status
@@ -2080,8 +2091,10 @@ function pedeRepetir(t: string): boolean {
   return PEDE_REPETIR.test(normalizar(t)) || PEDE_REPETIR.test(t)
 }
 
-function ferramentasPara(assuntos: Set<Assunto>, programar = false, comparar = false, repetir = true): Ferramenta[] | null {
+function ferramentasPara(assuntos: Set<Assunto>, programar = false, comparar = false, repetir = true, lembretes = false): Ferramenta[] | null {
   const nomes = new Set<string>([
+    // Lembrete vale pra qualquer assunto (03/12, conta knt: o Life não sabia que podia).
+    ...(lembretes ? ['criar_lembrete', 'ajustar_lembretes'] : []),
     ...(assuntos.has('comida') ? ['registrar_alimentos', ...(repetir ? ['repetir_refeicao'] : []), ...(programar ? ['programar_refeicao'] : [])] : []),
     ...(assuntos.has('emocional') ? ['pausar_life_hoje'] : []),
     ...(assuntos.has('habitos') ? ['registrar_tropeco', 'marcar_habito'] : []),
@@ -2309,6 +2322,48 @@ const FERRAMENTAS_LIFE: Ferramenta[] = [
     name: 'pausar_life_hoje',
     description:
       'Pausa o Life até o fim do dia (sem lembretes nem mensagens do Life; congela sequências). Só quando a pessoa aceitar a oferta de pausa que VOCÊ fez num momento pesado.',
+  },
+  {
+    name: 'criar_lembrete',
+    description:
+      'Propõe lembretes (notificação no celular dela) quando ela pedir pra você lembrar de algo ("me lembra das refeições e da água", "me avisa do treino às 18h", "me lembra daqui a 5 minutos de tomar o remédio") ou aceitar um lembrete que você ofereceu. Vários lembretes vão num cartão só. O app mostra o cartão e só salva quando ela confirmar. Sem hora dita, deixe a hora vazia: o servidor usa o horário em que ela costuma comer. Se ela também disse o que vai comer numa refeição, mande em itens: o cartão já deixa a refeição programada junto.',
+    parameters: {
+      type: 'object',
+      properties: {
+        lembretes: {
+          type: 'array',
+          description: 'Um item por lembrete (máx. 8). Refeições: um por refeição.',
+          items: {
+            type: 'object',
+            properties: {
+              tipo: { type: 'string', description: 'agua, cafe, almoco, lanche, jantar, treino ou livre (qualquer outra coisa)' },
+              dia: { type: 'string', description: "'hoje', 'amanha' ou AAAA-MM-DD (até 14 dias). Vazio = hoje." },
+              hora: { type: 'string', description: 'HH:MM que ela disse. Vazio se não disse. Água: começo da janela ("a partir das 13h").' },
+              ate: { type: 'string', description: 'Só água: fim da janela HH:MM ("até as 18h"). Vazio se não disse.' },
+              daqui_minutos: { type: 'number', description: '"Daqui a 5 minutos", "em meia hora": os minutos. Senão vazio.' },
+              repeticao: { type: 'string', description: "uma_vez (padrão; 'hoje tô na correria' é uma_vez), todo_dia ou dias_uteis — só se ela disse." },
+              titulo: { type: 'string', description: 'Só tipo livre: do que lembrar, curto ("Tomar o remédio", "Ligar pra mãe").' },
+              itens: { type: 'array', items: { type: 'string' }, description: 'Refeição: o que ela vai comer, se disse ("frango", "arroz"). Senão vazio.' },
+            },
+            required: ['tipo'],
+          },
+        },
+      },
+      required: ['lembretes'],
+    },
+  },
+  {
+    name: 'ajustar_lembretes',
+    description:
+      'Quando ela quiser menos lembretes seus ou parar algum ("tá me chamando demais pra água", "para de me lembrar do lanche"), ou aceitar a sua oferta de chamar menos. O app pergunta com um toque antes de mudar.',
+    parameters: {
+      type: 'object',
+      properties: {
+        tipos: { type: 'array', items: { type: 'string' }, description: 'agua, cafe, almoco, lanche, jantar, treino ou livre' },
+        acao: { type: 'string', description: "'menos' (chamar menos) ou 'desligar'" },
+      },
+      required: ['tipos', 'acao'],
+    },
   },
 ]
 
@@ -2577,6 +2632,13 @@ type AcaoCliente =
   | { tipo: 'agua_atualizada' }
   /** Os alôs mudaram (Fase 5): o app reagenda as notificações (APK antigo ignora). */
   | { tipo: 'aviso_agendado' }
+  /**
+   * Lembretes do Life (03/12): o app mostra o cartão; ao confirmar, grava em
+   * life_lembretes (e, com `planejar`, a comida em refeicoes_planejadas) e agenda.
+   */
+  | { tipo: 'lembretes_propostos'; lembretes: (LB.LembreteProposto & { planejar?: ItemAchado[] })[] }
+  /** Os lembretes do Life mudaram no servidor: o app relê e reagenda. */
+  | { tipo: 'lembretes_mudaram' }
   /** Refeições planejadas (02/11): o app grava em refeicoes_planejadas quando a pessoa confirma. */
   | {
     tipo: 'programar_itens'
@@ -2714,6 +2776,8 @@ async function executarFerramenta(
     return { resposta: t.pausa, acao: { tipo: 'pausa', dia: hoje }, status: 'pausa_ok' }
   }
 
+  if (chamada.nome === 'criar_lembrete') return await proporLembretes(sb, userId, loc, chamada.args, hoje)
+  if (chamada.nome === 'ajustar_lembretes') return await proporMenosLembretes(sb, userId, loc, chamada.args)
   if (chamada.nome === 'registrar_alimentos') return await proporRegistro(sb, userId, loc, chamada.args, hoje)
   if (chamada.nome === 'programar_refeicao') return await proporProgramacao(sb, userId, loc, chamada.args, hoje)
   if (chamada.nome === 'registrar_tropeco') return await proporTropeco(sb, userId, loc, chamada.args, hoje)
@@ -2769,6 +2833,185 @@ async function executarFerramenta(
 
   const modo = a.modo === 'adicionar' || a.modo === 'substituir' ? a.modo : 'perguntar'
   return executarRepeticao(sb, userId, id, { origem: o.ref, destino: d.ref, modo, forcar: false }, loc.idioma, hoje)
+}
+
+// ---------- lembretes do Life (03/12, conta knt) ----------
+interface ContextoLembretes { ligado: boolean; linha: string; ignorados: LB.TipoLembrete[] }
+const SEM_LEMBRETES: ContextoLembretes = { ligado: false, linha: '', ignorados: [] }
+
+/** Data e minuto locais de um instante, no fuso da pessoa. */
+function relogioNoFuso(fuso: string, quando: Date = new Date()): { dia: string; min: number } {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(quando).map((x) => [x.type, x.value]))
+  return { dia: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) }
+}
+
+/** Vale neste dia? (mesma regra de life_lembrete_vale no banco) */
+function lembreteVale(l: { repeticao: string; dia: string | null }, dia: string): boolean {
+  if (l.repeticao === 'uma_vez') return l.dia === dia
+  if (l.repeticao === 'dias_uteis') { const d = new Date(dia + 'T12:00:00Z').getUTCDay(); return d >= 1 && d <= 5 }
+  return true
+}
+
+/** Interruptor + o que já está combinado + o que ela vem ignorando (vai pro prompt). */
+async function contextoLembretes(sb: Sb, userId: string, hoje: string, idioma: Idioma): Promise<ContextoLembretes> {
+  const [cfg, rows, ign] = await Promise.all([
+    sb.rpc('life_config_ligada', { p_chave: 'lembretes_chat' }),
+    sb.from('life_lembretes').select('tipo, titulo, hora, ate, intervalo_min, repeticao, dia')
+      .eq('user_id', userId).eq('ligado', true).order('hora').limit(20),
+    sb.rpc('life_lembretes_ignorados', { p_user_id: userId, p_hoje: hoje }),
+  ])
+  if (cfg.error || cfg.data !== true) return SEM_LEMBRETES
+  const tl = LB.TXT_LEMBRETE[idioma]
+  type Row = { tipo: LB.TipoLembrete; titulo: string; hora: string; ate: string | null; intervalo_min: number | null; repeticao: string; dia: string | null }
+  const ativos = ((rows.data ?? []) as Row[]).filter((l) => l.repeticao !== 'uma_vez' || (l.dia ?? '') >= hoje)
+  const desc = ativos.slice(0, 10).map((l) => {
+    const h = l.hora.slice(0, 5)
+    const quando = l.repeticao === 'uma_vez' ? (l.dia === hoje ? 'só hoje' : `só ${l.dia}`) : l.repeticao === 'todo_dia' ? 'todo dia' : 'dias úteis'
+    return l.tipo === 'agua'
+      ? `água ${h}–${(l.ate ?? '').slice(0, 5)} a cada ${l.intervalo_min} min (${quando})`
+      : `${l.tipo === 'livre' ? l.titulo : LB.nomeTipo(l.tipo, 'pt-BR').toLowerCase()} ${h} (${quando})`
+  })
+  const ignorados = (Array.isArray(ign.data) ? ign.data : []).map(LB.lerTipo).filter((t): t is LB.TipoLembrete => !!t)
+  if (ignorados.length) {
+    // Oferece uma vez: a próxima oferta desse tipo só daqui a 7 dias.
+    emSegundoPlano(Promise.resolve(sb.from('life_lembretes').update({ oferta_menos_em: new Date().toISOString() })
+      .eq('user_id', userId).eq('ligado', true).in('tipo', ignorados)))
+  }
+  const linha = (desc.length ? `\n${tl.ativos}: ${desc.join('; ')}.` : '') +
+    (ignorados.length ? `\n${tl.ignorados(LB.nomesTipos(ignorados, 'pt-BR'))}` : '')
+  return { ligado: true, linha, ignorados }
+}
+
+async function proporLembretes(sb: Sb, userId: string, loc: Localidade, a: Record<string, unknown>, hoje: string): Promise<ResultadoAcao> {
+  const tl = LB.TXT_LEMBRETE[loc.idioma]
+  const agora = relogioNoFuso(loc.fuso)
+  const pedidos = LB.lerPedidos(a.lembretes, hoje, agora.min)
+  if (!pedidos.length) return { resposta: tl.nada, acao: null, status: 'lembrete_vazio' }
+
+  const desde = LB.somarDias(hoje, -14)
+  const dias = [...new Set(pedidos.map((p) => p.dia))]
+  const [perfil, comidas, aguas, planejadas] = await Promise.all([
+    sb.from('profiles').select('agua_meta_ml, horario_acordar, horario_dormir').eq('id', userId).maybeSingle(),
+    sb.from('itens_refeicao').select('tipo, data, created_at').eq('user_id', userId).gte('data', desde)
+      .is('refeicao_extra_id', null).order('created_at').limit(600),
+    sb.from('registros_agua').select('quantidade_ml, data').eq('user_id', userId).gte('data', desde).limit(400),
+    sb.from('refeicoes_planejadas').select('data, tipo, nome').eq('user_id', userId).in('data', dias).limit(100),
+  ])
+
+  // Horário em que ela registra cada refeição: o primeiro registro do dia, se foi no mesmo dia.
+  const primeiro = new Map<string, number>()
+  for (const r of (comidas.data ?? []) as { tipo: string; data: string; created_at: string }[]) {
+    const k = `${r.tipo}|${r.data}`
+    if (primeiro.has(k)) continue
+    const rel = relogioNoFuso(loc.fuso, new Date(r.created_at))
+    if (rel.dia === r.data) primeiro.set(k, rel.min)
+  }
+  const minutosDe = (tipo: string) => [...primeiro].filter(([k]) => k.startsWith(tipo + '|')).map(([, m]) => m)
+  const aguasL = (aguas.data ?? []) as { quantidade_ml: number; data: string }[]
+  const copo = LB.copoTipico(aguasL.map((x) => Number(x.quantidade_ml)))
+  const bebidoHoje = aguasL.filter((x) => x.data === hoje).reduce((s, x) => s + Number(x.quantidade_ml || 0), 0)
+  const acordar = LB.lerHora(String(perfil.data?.horario_acordar ?? '').slice(0, 5)) ?? 7 * 60
+  const dormir = LB.lerHora(String(perfil.data?.horario_dormir ?? '').slice(0, 5)) ?? 23 * 60
+  const plan = (planejadas.data ?? []) as { data: string; tipo: string; nome: string }[]
+  const passou = (p: LB.PedidoLembrete, min: number) => p.dia === hoje && p.repeticao === 'uma_vez' && min <= agora.min
+  const teto15 = (m: number) => Math.ceil(m / 15) * 15
+
+  const saida: (LB.LembreteProposto & { planejar?: ItemAchado[] })[] = []
+  let algumPassou = false
+  for (const [i, p] of pedidos.entries()) {
+    const base = { chave: `${p.tipo}-${p.dia}-${i}`, tipo: p.tipo, dia: p.dia, repeticao: p.repeticao }
+    if (p.tipo === 'agua') {
+      let inicio = p.hora ?? (p.dia === hoje ? teto15(agora.min + 10) : Math.max(acordar + 60, 8 * 60))
+      if (p.dia === hoje && inicio <= agora.min) inicio = teto15(agora.min + 5)
+      inicio = LB.ajustarAoSilencio(inicio)
+      let fim = Math.min(p.ate ?? Math.min(dormir - 60, 21 * 60), LB.SILENCIO_INICIO - 15)
+      if (fim <= inicio) fim = Math.min(inicio + 180, LB.SILENCIO_INICIO - 15)
+      if (fim <= inicio) { algumPassou = true; continue }
+      const intervalo = LB.intervaloAgua({
+        metaMl: Number(perfil.data?.agua_meta_ml ?? 0) || null, bebidoMl: p.dia === hoje ? bebidoHoje : 0, copoMl: copo, inicio, fim,
+      })
+      saida.push({ ...base, titulo: LB.nomeTipo('agua', loc.idioma), detalhe: '', hora: LB.hhmm(inicio), ate: LB.hhmm(fim),
+        intervaloMin: intervalo, acompanhar: false, podeAcompanhar: false, aprendido: false })
+      continue
+    }
+    if (p.tipo === 'livre') {
+      if (p.hora === null) continue
+      if (passou(p, p.hora) || !LB.foraDoSilencio(p.hora)) { algumPassou = true; continue }
+      saida.push({ ...base, titulo: p.titulo || LB.nomeTipo('livre', loc.idioma), detalhe: '', hora: LB.hhmm(p.hora), ate: null,
+        intervaloMin: null, acompanhar: false, podeAcompanhar: false, aprendido: false })
+      continue
+    }
+    const refeicao = p.tipo !== 'treino' ? p.tipo as LB.TipoRefeicao : null
+    const aprendida = refeicao && p.hora === null ? LB.horaAprendida(refeicao, minutosDe(refeicao)) : null
+    const hora = LB.ajustarAoSilencio(p.hora ?? aprendida ?? LB.HORA_PADRAO[p.tipo as LB.TipoRefeicao | 'treino'])
+    if (passou(p, hora)) { algumPassou = true; continue }
+    const jaPlanejado = refeicao ? plan.filter((x) => x.data === p.dia && x.tipo === refeicao).map((x) => x.nome) : []
+    let planejar: ItemAchado[] | undefined
+    if (refeicao && p.itens.length && !jaPlanejado.length) {
+      const res = await acharOuEstimar(sb, userId, loc, p.itens.map((nome) => ({ nome, quantidade: null, unidade: null })))
+        .catch(() => null)
+      const achados = (res?.porItem ?? []).filter((x): x is ItemAchado => !!x)
+      if (achados.length) planejar = achados
+    }
+    const nomes = jaPlanejado.length ? jaPlanejado : p.itens
+    saida.push({
+      ...base, titulo: LB.nomeTipo(p.tipo, loc.idioma), detalhe: nomes.slice(0, 4).join(' + ').slice(0, 120),
+      hora: LB.hhmm(hora), ate: null, intervaloMin: null,
+      acompanhar: !!refeicao && (!!planejar || jaPlanejado.length > 0), podeAcompanhar: !!refeicao && (!!planejar || jaPlanejado.length > 0),
+      aprendido: aprendida !== null, ...(planejar ? { planejar } : {}),
+    })
+  }
+  if (!saida.length) return { resposta: algumPassou ? tl.passou : tl.nada, acao: null, status: algumPassou ? 'lembrete_passou' : 'lembrete_vazio' }
+  saida.sort((x, y) => (x.dia + x.hora).localeCompare(y.dia + y.hora))
+  return { resposta: tl.confira(saida.length), acao: { tipo: 'lembretes_propostos', lembretes: saida }, status: 'lembretes_propostos' }
+}
+
+interface ArgsMenos { tipos: LB.TipoLembrete[]; acao: 'menos' | 'desligar' }
+
+async function proporMenosLembretes(sb: Sb, userId: string, loc: Localidade, a: Record<string, unknown>): Promise<ResultadoAcao> {
+  const tl = LB.TXT_LEMBRETE[loc.idioma]
+  const pedidos = (Array.isArray(a.tipos) ? a.tipos : [a.tipos]).map(LB.lerTipo).filter((t): t is LB.TipoLembrete => !!t)
+  const { data } = await sb.from('life_lembretes').select('tipo').eq('user_id', userId).eq('ligado', true)
+  const ativos = new Set(((data ?? []) as { tipo: LB.TipoLembrete }[]).map((x) => x.tipo))
+  // Sem tipo dito ("tá me chamando demais"): todos os que estão ligados.
+  const tipos = (pedidos.length ? pedidos : [...ativos]).filter((t) => ativos.has(t))
+  if (!tipos.length) return { resposta: tl.menosNada, acao: null, status: 'lembrete_menos_nada' }
+  const args: ArgsMenos = { tipos: [...new Set(tipos)], acao: a.acao === 'desligar' ? 'desligar' : 'menos' }
+  const id = await criarPendencia(sb, userId, 'lembrete_menos', args)
+  if (!id) return { resposta: TXT[loc.idioma].falhou, acao: null, status: 'lembrete_menos_falhou' }
+  const nomes = LB.nomesTipos(args.tipos, loc.idioma)
+  return {
+    resposta: args.acao === 'desligar' ? tl.perguntaDesligar(nomes) : tl.perguntaMenos(nomes),
+    acao: { tipo: 'escolha', id, opcoes: [
+      { valor: 'salvar', rotulo: args.acao === 'desligar' ? tl.podeDesligar : tl.pode },
+      { valor: 'cancelar', rotulo: tl.deixa },
+    ] },
+    status: 'lembrete_menos_pendente',
+  }
+}
+
+async function executarMenosLembretes(sb: Sb, userId: string, idAcao: string, args: ArgsMenos, idioma: Idioma): Promise<ResultadoAcao> {
+  const tl = LB.TXT_LEMBRETE[idioma]
+  const { data } = await sb.from('life_lembretes').select('id, tipo, repeticao, intervalo_min')
+    .eq('user_id', userId).eq('ligado', true).in('tipo', args.tipos)
+  const linhas = (data ?? []) as { id: string; tipo: LB.TipoLembrete; repeticao: LB.Repeticao; intervalo_min: number | null }[]
+  let desligou = args.acao === 'desligar'
+  let falhou = false
+  for (const l of linhas) {
+    const mudanca = args.acao === 'desligar' ? { ligado: false } : LB.regraMenos(l)
+    if (mudanca.ligado === false) desligou = true
+    const { error } = await sb.from('life_lembretes').update({ ...mudanca, oferta_menos_em: new Date().toISOString() })
+      .eq('id', l.id).eq('user_id', userId)
+    if (error) { falhou = true; console.warn('[lembrete] menos falhou', error.message) }
+  }
+  const nomes = LB.nomesTipos(args.tipos, idioma)
+  const r: ResultadoAcao = falhou
+    ? { resposta: TXT[idioma].falhou, acao: null, status: 'lembrete_menos_falhou' }
+    : { resposta: desligou && args.acao === 'desligar' ? tl.desligouOk(nomes) : tl.menosOk(nomes), acao: { tipo: 'lembretes_mudaram' }, status: 'lembrete_menos_ok' }
+  await fecharAcao(sb, idAcao, falhou ? 'falhou' : 'feita', r)
+  return r
 }
 
 // ---------- o "oi" depois do tropeço (Fase 5) ----------
@@ -3602,6 +3845,12 @@ async function handleAcao(sb: Sb, userId: string, corpo: Record<string, unknown>
       .eq('id', id).eq('status', 'pendente').select('id')
     if (!travou?.length) return json({ resposta: t.andamento, acao: null })
     r = await anotarTropeco(sb, userId, id, pend.args as ArgsTropeco, loc.idioma)
+  } else if (pend.tipo === 'lembrete_menos') {
+    if (escolha !== 'salvar') return json({ error: 'invalid_action' }, 400)
+    const { data: travou } = await sb.from('life_acoes').update({ status: 'executando' })
+      .eq('id', id).eq('status', 'pendente').select('id')
+    if (!travou?.length) return json({ resposta: t.andamento, acao: null })
+    r = await executarMenosLembretes(sb, userId, id, pend.args as ArgsMenos, loc.idioma)
   } else if (pend.tipo === 'salvar_restricao' || escolha === 'salvar') {
     // Botão de outro tipo de ação (ex.: "salvar" numa cópia de refeição): ignora.
     if (pend.tipo !== 'salvar_restricao' || escolha !== 'salvar') return json({ error: 'invalid_action' }, 400)
@@ -3628,6 +3877,8 @@ async function handleAcao(sb: Sb, userId: string, corpo: Record<string, unknown>
     ? (escolha === 'salvar' ? TXT_RAPIDO[loc.idioma].marcar : TXT_RAPIDO[loc.idioma].deixa)
     : pend?.tipo === 'registrar_tropeco'
     ? (escolha === 'salvar' ? TXT_TROPECO[loc.idioma].anotar : TXT_TROPECO[loc.idioma].deixa)
+    : pend?.tipo === 'lembrete_menos' && (escolha === 'salvar' || escolha === 'cancelar')
+    ? (escolha === 'salvar' ? LB.TXT_LEMBRETE[loc.idioma].pode : LB.TXT_LEMBRETE[loc.idioma].deixa)
     : (pend?.tipo === 'adicionar_exercicio' || pend?.tipo === 'copiar_treino') && (escolha === 'salvar' || escolha === 'cancelar')
       ? (escolha === 'salvar' ? TXT_TREINO[loc.idioma].adicionar : TXT_TREINO[loc.idioma].deixa)
       : t.escolha[escolha as Escolha]
@@ -4065,8 +4316,20 @@ async function handleAbertura(sb: Sb, userId: string, corpo: Record<string, unkn
       .lt('enviar_em', new Date(Date.now() + 18 * 3_600_000).toISOString())
     if (count) return json({ mensagem: null })
   }
-  const escolha = escolherAbertura(await dadosAbertura(sb, userId, hoje, loc.idioma))
+  // Lembretes ignorados 3 dias seguidos (03/12): o Life oferece chamar menos.
+  const ignorados = await sb.rpc('life_config_ligada', { p_chave: 'lembretes_chat' })
+    .then(async ({ data }) => data === true ? (await sb.rpc('life_lembretes_ignorados', { p_user_id: userId, p_hoje: hoje })).data : null, () => null)
+  const tiposIgnorados = (Array.isArray(ignorados) ? ignorados : []).map(LB.lerTipo).filter((x): x is LB.TipoLembrete => !!x)
+  const dados = await dadosAbertura(sb, userId, hoje, loc.idioma)
+  const oferecerMenos = tiposIgnorados.length > 0 && !dados.pausadoHoje
+  const escolha = oferecerMenos
+    ? { motivo: 'lembrete_menos', texto: LB.TXT_LEMBRETE[loc.idioma].menosOferta(LB.nomesTipos(tiposIgnorados, loc.idioma)) }
+    : escolherAbertura(dados)
   if (!escolha) return json({ mensagem: null })
+  if (oferecerMenos) {
+    await sb.from('life_lembretes').update({ oferta_menos_em: new Date().toISOString() })
+      .eq('user_id', userId).eq('ligado', true).in('tipo', tiposIgnorados)
+  }
   // Chave (user_id, dia): se outro aparelho já registrou hoje, não repete.
   const { error } = await sb.from('life_iniciativas').insert({ user_id: userId, dia: hoje, motivo: escolha.motivo, texto: escolha.texto })
   if (error) return json({ mensagem: null })

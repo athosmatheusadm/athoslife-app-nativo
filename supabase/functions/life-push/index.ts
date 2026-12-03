@@ -16,6 +16,7 @@ import { decidirPush, lerAntecipar, minutosDe, type DadosPush, type Decisao, typ
 import { fraseValida, lerJsonTexto, pedidoIA, termosEscondidos, textoFixo, TITULO } from './textos.ts'
 import { paraPtPt } from '../_shared/ptPt.ts'
 import { enviarPush, lerConta } from './fcm.ts'
+import { avisosNoDia, horaTipica, MAX_AVISOS_DIA, TIPOS_REFEICAO } from '../ai-proxy/lembretes.ts'
 
 type Sb = SupabaseClient
 const env = (k: string) => Deno.env.get(k) ?? ''
@@ -65,7 +66,8 @@ async function montarDados(sb: Sb, p: Perfil, agora: Date): Promise<{ dados: Dad
   const idioma = idiomaDe(p.idioma)
   const { hoje, minuto } = relogioLocal(fuso, agora)
   const desde14 = new Date(agora.getTime() - 14 * 86_400_000).toISOString()
-  const [antecipar, ab, envios, conversa, sensivel, riscos] = await Promise.all([
+  const dia14 = new Date(Date.parse(hoje + 'T12:00:00Z') - 14 * 86_400_000).toISOString().slice(0, 10)
+  const [antecipar, ab, envios, conversa, sensivel, riscos, lembretes, comidas, ultimaAgua, rotinaLigada] = await Promise.all([
     // Antecipar (14/11): o banco devolve só padrão firme e não negado; desligado ou sem a migração = null.
     sb.rpc('life_antecipar', { p_user_id: p.id, p_hoje: hoje })
       .then(({ data, error }: { data: unknown; error: unknown }) => (error ? null : lerAntecipar(data)), () => null),
@@ -79,7 +81,35 @@ async function montarDados(sb: Sb, p: Perfil, agora: Date): Promise<{ dados: Dad
     p.consentimento_habitos === true
       ? sb.from('vicios_user').select('nome, horario_risco').eq('user_id', p.id).eq('ativo', true).not('horario_risco', 'is', null).limit(5)
       : Promise.resolve({ data: [] as { nome: string; horario_risco: string }[] }),
+    // Lembretes do chat (03/12): entram no teto de 6 avisos do Life por dia.
+    sb.from('life_lembretes').select('tipo, hora, ate, intervalo_min, repeticao, dia, ligado').eq('user_id', p.id).eq('ligado', true).limit(40),
+    // Comida dos últimos 14 dias: horário de costume (rotina) e último registro.
+    sb.from('itens_refeicao').select('tipo, data, created_at').eq('user_id', p.id).gte('data', dia14)
+      .is('refeicao_extra_id', null).order('created_at', { ascending: false }).limit(500),
+    sb.from('registros_agua').select('created_at').eq('user_id', p.id).order('created_at', { ascending: false }).limit(1),
+    sb.rpc('life_config_ligada', { p_chave: 'rotina_push' }).then(({ data }: { data: unknown }) => data === true, () => false),
   ])
+  type Lemb = { tipo: string; hora: string; ate: string | null; intervalo_min: number | null; repeticao: string; dia: string | null; ligado: boolean }
+  const lembHoje = ((lembretes.data ?? []) as Lemb[]).filter((l) => avisosNoDia(l, hoje) > 0)
+  const avisosLembretesHoje = Math.min(lembHoje.reduce((s, l) => s + avisosNoDia(l, hoje), 0), MAX_AVISOS_DIA)
+  const linhasComida = (comidas.data ?? []) as { tipo: string; data: string; created_at: string }[]
+  const ultimaComida = linhasComida[0]?.created_at
+  const ultimaAguaEm = (ultimaAgua.data as { created_at: string }[] | null)?.[0]?.created_at
+  const ultimoRegistro = [ultimaComida, ultimaAguaEm].filter((x): x is string => !!x).sort().at(-1)
+  // Primeiro registro de cada refeição em cada dia (no fuso dela), se foi no mesmo dia.
+  const primeiro = new Map<string, number>()
+  for (const r of linhasComida) {
+    const rel = relogioLocal(fuso, new Date(r.created_at))
+    if (rel.hoje !== r.data) continue
+    const k = `${r.tipo}|${r.data}`
+    if (!primeiro.has(k) || primeiro.get(k)! > rel.minuto) primeiro.set(k, rel.minuto)
+  }
+  const rotina = rotinaLigada
+    ? TIPOS_REFEICAO.flatMap((tipo) => {
+      const minuto = horaTipica(tipo, [...primeiro].filter(([k]) => k.startsWith(tipo + '|') && !k.endsWith('|' + hoje)).map(([, m]) => m))
+      return minuto === null ? [] : [{ tipo, minuto, feitoHoje: linhasComida.some((r) => r.tipo === tipo && r.data === hoje) }]
+    })
+    : null
   // Sumiu = nem abriu o app nem registrou nada: vale o mais recente dos dois.
   const abriu = p.last_app_open ? relogioLocal(fuso, new Date(p.last_app_open)).hoje : null
   const ultimaAtividade = [ab.ultimaAtividade, abriu].filter((x): x is string => !!x).sort().at(-1) ?? null
@@ -105,6 +135,10 @@ async function montarDados(sb: Sb, p: Perfil, agora: Date): Promise<{ dados: Dad
     agradavelUltimosDias: ab.agradavelUltimosDias,
     ultimaAtividade,
     antecipar,
+    avisosLembretesHoje,
+    lembretesHojeTipos: lembHoje.map((l) => l.tipo),
+    ultimoRegistro: ultimoRegistro ? new Date(ultimoRegistro) : null,
+    rotina,
   }
   return { dados, idioma, fuso }
 }

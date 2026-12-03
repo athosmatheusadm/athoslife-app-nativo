@@ -403,12 +403,38 @@ export type AcaoLife =
    * próximos dias. O chat mostra o cartão; ao confirmar, o app grava em
    * refeicoes_planejadas (aparece apagadinho na Dieta até o ✓).
    */
+  /**
+   * Lembretes do Life (03/12): o chat mostra o cartão; ao confirmar, o app
+   * grava em life_lembretes (e a comida de `planejar` em refeicoes_planejadas)
+   * e agenda os avisos no aparelho.
+   */
+  | { tipo: 'lembretes_propostos'; lembretes: LembretePropostoLife[] }
+  /** O servidor mudou os lembretes do Life (ex.: "chama menos"): reagendar. */
+  | { tipo: 'lembretes_mudaram' }
   | {
       tipo: 'programar_itens'
       dias: string[]
       refeicoes: { tipo: 'cafe' | 'almoco' | 'lanche' | 'jantar'; itens: ItemRegistroLife[] }[]
       origem: 'life' | 'dia'
     }
+
+/** Um lembrete do cartão (horas em "HH:MM"). */
+export interface LembretePropostoLife {
+  chave: string
+  tipo: 'agua' | 'cafe' | 'almoco' | 'lanche' | 'jantar' | 'treino' | 'livre'
+  titulo: string
+  detalhe: string
+  dia: string
+  hora: string
+  ate: string | null
+  intervaloMin: number | null
+  repeticao: 'uma_vez' | 'todo_dia' | 'dias_uteis'
+  acompanhar: boolean
+  podeAcompanhar: boolean
+  aprendido: boolean
+  /** Comida que ela disse pra essa refeição: com "acompanhar", vai pra refeicoes_planejadas. */
+  planejar?: ItemRegistroLife[]
+}
 
 export interface RefeicaoRegistroLife {
   tipo: 'cafe' | 'almoco' | 'lanche' | 'jantar' | 'extra'
@@ -503,7 +529,7 @@ export async function enviarMensagemChat(
     id_envio: idEnvio,
     ...(diaLeve ? { dia_leve: diaLeve } : {}),
     // O que este app sabe mostrar (02/11): o servidor só oferece a ação se o app tiver o cartão.
-    recursos: ['programar', 'comparar', 'montar', 'cartao_treino'],
+    recursos: ['programar', 'comparar', 'montar', 'cartao_treino', 'lembretes'],
   }
   const cru = aoRascunho && temStreaming()
     ? await chamarChatStream<Cru>(payload, aoRascunho)

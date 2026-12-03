@@ -7,6 +7,7 @@ import { habitosRepository } from '@data/repositories/habitosRepository'
 import { agendarLembrete, buscarLembrete, cancelarLembrete } from '@data/notifications/habitReminders'
 import type { Habito } from '@domain/entities/habito'
 import { LembretesDoDia } from './notificacoes/LembretesDoDia'
+import { LembretesCriadosPeloLife } from './notificacoes/LembretesCriadosPeloLife'
 import { ContatoDoLife } from './notificacoes/ContatoDoLife'
 
 const LIFE_PUXA_CONVERSA_PRONTO = false
@@ -47,6 +48,8 @@ export function Notificacoes() {
       <CabecalhoSubpagina titulo={t.titulo} />
 
       <LembretesDoDia />
+
+      <LembretesCriadosPeloLife />
 
       <section className="mx-5 mt-8">
         <h2 className="mb-1 text-sm font-bold text-content-hi">{t.habitosTitulo}</h2>

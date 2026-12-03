@@ -54,6 +54,8 @@ type Fixos = {
   treinoHoje: string[]
   diaDificil: string[]
   diaRisco: string[]
+  // Rotina (03/12): passou da hora de sempre e nada ainda. Pergunta do dia, sem citar comida.
+  rotina: string[]
 }
 
 const FIXOS: Record<Idioma, Fixos> = {
@@ -70,6 +72,7 @@ const FIXOS: Record<Idioma, Fixos> = {
     treinoHoje: ['Daqui a pouco é a sua hora de treinar. Bora? 💪', 'Tá chegando a hora do treino. Eu já tô me aquecendo por aqui 🦎'],
     diaDificil: ['Hoje vai no seu ritmo, combinado? Tô por aqui 🌿', 'Passando pra te dar bom dia. Hoje é um passo de cada vez 💚'],
     diaRisco: ['E aí, já tem plano pra hoje? Me conta 🌿', 'Passando pra saber: o que vai ter de bom hoje?'],
+    rotina: ['E aí, como tá o dia? Deu pra respirar um pouco? 🌿', 'Passando pra saber de você. Corrido por aí?'],
   },
   en: {
     eventoHoje: (t) => [`Today's the day: ${minuscula(t)}! Rooting for you 🍀`, `It's here: ${minuscula(t)}. You've got this!`],
@@ -84,6 +87,7 @@ const FIXOS: Record<Idioma, Fixos> = {
     treinoHoje: ['Almost your workout time. Ready? 💪', 'Workout time is coming up. I\'m already warming up over here 🦎'],
     diaDificil: ['Take today at your own pace, okay? I\'m around 🌿', 'Just stopping by to say good morning. One step at a time today 💚'],
     diaRisco: ['So, any plans for today? Tell me 🌿', 'Checking in: what\'s the good part of today going to be?'],
+    rotina: ['Hey, how is your day going? Had a moment to breathe? 🌿', 'Just checking on you. Busy day over there?'],
   },
   es: {
     eventoHoje: (t) => [`¡Hoy es el día: ${minuscula(t)}! Te mando buena vibra 🍀`, `Llegó el día: ${minuscula(t)}. ¡Te va a ir bien!`],
@@ -98,6 +102,7 @@ const FIXOS: Record<Idioma, Fixos> = {
     treinoHoje: ['Ya casi es tu hora de entrenar. ¿Vamos? 💪', 'Se acerca la hora del entrenamiento. Yo ya estoy calentando 🦎'],
     diaDificil: ['Hoy ve a tu ritmo, ¿vale? Aquí estoy 🌿', 'Paso a darte los buenos días. Hoy, un paso a la vez 💚'],
     diaRisco: ['¿Y qué, ya tienes plan para hoy? Cuéntame 🌿', 'Paso a preguntar: ¿qué va a tener de bueno hoy?'],
+    rotina: ['¿Qué tal va el día? ¿Pudiste respirar un poco? 🌿', 'Paso a saber de ti. ¿Día movido por ahí?'],
   },
   fr: {
     eventoHoje: (t) => [`C’est le grand jour : ${minuscula(t)} ! Je croise les doigts 🍀`, `On y est : ${minuscula(t)}. Tu vas assurer !`],
@@ -112,6 +117,7 @@ const FIXOS: Record<Idioma, Fixos> = {
     treinoHoje: ['C’est bientôt ton heure d’entraînement. On y va ? 💪', 'L’heure de l’entraînement approche. Moi, je m’échauffe déjà 🦎'],
     diaDificil: ['Aujourd’hui, vas-y à ton rythme, d’accord ? Je suis là 🌿', 'Je passe te dire bonjour. Aujourd’hui, un pas à la fois 💚'],
     diaRisco: ['Alors, un programme pour aujourd’hui ? Raconte 🌿', 'Je passe demander : qu’est-ce qu’il y aura de bien aujourd’hui ?'],
+    rotina: ['Alors, ta journée se passe comment ? Le temps de souffler un peu ? 🌿', 'Je passe prendre de tes nouvelles. Journée chargée ?'],
   },
   hi: {
     eventoHoje: (t) => [`आज वह दिन है: ${t}! आपके लिए दुआ कर रहा हूँ 🍀`, `आ गया दिन: ${t}। आप कर लेंगे!`],
@@ -126,6 +132,7 @@ const FIXOS: Record<Idioma, Fixos> = {
     treinoHoje: ['थोड़ी देर में आपके वर्कआउट का समय है। चलें? 💪', 'वर्कआउट का समय आ रहा है। मैं तो वार्म-अप शुरू कर चुका 🦎'],
     diaDificil: ['आज अपनी रफ़्तार से चलिए, ठीक है? मैं यहीं हूँ 🌿', 'बस सुप्रभात कहने आया। आज एक-एक कदम 💚'],
     diaRisco: ['तो आज का क्या प्लान है? बताइए 🌿', 'बस पूछने आया: आज क्या अच्छा होने वाला है?'],
+    rotina: ['दिन कैसा चल रहा है? थोड़ा साँस लेने का समय मिला? 🌿', 'बस आपका हाल पूछने आया। आज व्यस्त दिन है?'],
   },
 }
 
@@ -147,6 +154,7 @@ export function textoFixo(dec: Decisao, idioma: Idioma, nome: string | null, hoj
     case 'treino_hoje': return escolher(f.treinoHoje, semente)
     case 'dia_dificil': return escolher(f.diaDificil, semente)
     case 'dia_risco': return escolher(f.diaRisco, semente)
+    case 'rotina': return escolher(f.rotina, semente)
   }
 }
 
@@ -173,6 +181,7 @@ function explicarMotivo(dec: Decisao): string {
     case 'treino_hoje': return 'Daqui a pouco é o horário em que a pessoa costuma treinar, e hoje ela ainda não treinou. Chame de leve, como amigo que vai junto. Sem cobrar: se ela não for, tudo bem.'
     case 'dia_dificil': return 'Hoje é um dia da semana em que o ânimo da pessoa costuma ser mais baixo. NÃO diga isso nem cite o dia como difícil. Só dê um bom-dia leve e mostre que você está por perto, sem conselho e sem piada.'
     case 'dia_risco': return 'Hoje é um dia da semana em que a pessoa costuma ter mais vontade de um hábito que quer largar. NÃO cite hábito, vontade, nem nada relacionado. Puxe um papo leve sobre os planos dela pra hoje, sem piada sobre o assunto.'
+    case 'rotina': return 'Já passou um pouco da hora em que a pessoa costuma parar pra comer e hoje ela ainda não apareceu. Pergunte como está o dia dela, como amigo. NÃO cite comida, refeição, fome nem registro, e nada de cobrança: pode ser só um dia corrido.'
   }
 }
 
