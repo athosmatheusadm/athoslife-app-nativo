@@ -253,6 +253,8 @@ export const TXT_LEMBRETE: Record<Idioma, {
   deixa: string
   /** Linha do contexto do chat: o que já está combinado. */
   ativos: string
+  nenhum: string
+  semCartao: string
   /** Linha do contexto: tipos que ela vem ignorando. */
   ignorados: (tipos: string) => string
 }> = {
@@ -272,6 +274,8 @@ export const TXT_LEMBRETE: Record<Idioma, {
     pode: 'Pode diminuir',
     deixa: 'Deixa como está',
     ativos: 'LEMBRETES DO LIFE JÁ COMBINADOS COM ELA (ativos; não proponha de novo, só se ela pedir pra mudar)',
+    nenhum: 'nenhum ainda',
+    semCartao: 'Não abri nenhum cartão agora. Se quiser um lembrete, me diz o quê e o horário que eu monto.',
     ignorados: (t) => `LEMBRETES QUE ELA VEM IGNORANDO: os de ${t} passaram batido 3 dias seguidos. Ofereça UMA vez, numa frase e sem cobrar, chamar menos; se ela aceitar, use ajustar_lembretes com acao menos.`,
   },
   en: {
@@ -290,6 +294,8 @@ export const TXT_LEMBRETE: Record<Idioma, {
     pode: 'Fewer, please',
     deixa: 'Keep as is',
     ativos: 'LEMBRETES DO LIFE JÁ COMBINADOS COM ELA (ativos; não proponha de novo, só se ela pedir pra mudar)',
+    nenhum: 'nenhum ainda',
+    semCartao: 'I didn’t open a card just now. If you want a reminder, tell me what and when and I’ll set it up.',
     ignorados: (t) => `LEMBRETES QUE ELA VEM IGNORANDO: os de ${t} passaram batido 3 dias seguidos. Ofereça UMA vez, numa frase e sem cobrar, chamar menos; se ela aceitar, use ajustar_lembretes com acao menos.`,
   },
   es: {
@@ -308,6 +314,8 @@ export const TXT_LEMBRETE: Record<Idioma, {
     pode: 'Avísame menos',
     deixa: 'Déjalo así',
     ativos: 'LEMBRETES DO LIFE JÁ COMBINADOS COM ELA (ativos; não proponha de novo, só se ela pedir pra mudar)',
+    nenhum: 'nenhum ainda',
+    semCartao: 'No abrí ninguna tarjeta ahora. Si quieres un recordatorio, dime qué y a qué hora y lo armo.',
     ignorados: (t) => `LEMBRETES QUE ELA VEM IGNORANDO: os de ${t} passaram batido 3 dias seguidos. Ofereça UMA vez, numa frase e sem cobrar, chamar menos; se ela aceitar, use ajustar_lembretes com acao menos.`,
   },
   fr: {
@@ -326,6 +334,8 @@ export const TXT_LEMBRETE: Record<Idioma, {
     pode: 'Moins souvent',
     deixa: 'Laisser comme ça',
     ativos: 'LEMBRETES DO LIFE JÁ COMBINADOS COM ELA (ativos; não proponha de novo, só se ela pedir pra mudar)',
+    nenhum: 'nenhum ainda',
+    semCartao: 'Je n’ai pas ouvert de carte là. Si tu veux un rappel, dis-moi quoi et à quelle heure, je le prépare.',
     ignorados: (t) => `LEMBRETES QUE ELA VEM IGNORANDO: os de ${t} passaram batido 3 dias seguidos. Ofereça UMA vez, numa frase e sem cobrar, chamar menos; se ela aceitar, use ajustar_lembretes com acao menos.`,
   },
   hi: {
@@ -344,6 +354,8 @@ export const TXT_LEMBRETE: Record<Idioma, {
     pode: 'कम कर दो',
     deixa: 'जैसा है रहने दो',
     ativos: 'LEMBRETES DO LIFE JÁ COMBINADOS COM ELA (ativos; não proponha de novo, só se ela pedir pra mudar)',
+    nenhum: 'nenhum ainda',
+    semCartao: 'अभी कोई कार्ड नहीं खोला। रिमाइंडर चाहिए तो बताइए क्या और किस समय, मैं बना दूँगा।',
     ignorados: (t) => `LEMBRETES QUE ELA VEM IGNORANDO: os de ${t} passaram batido 3 dias seguidos. Ofereça UMA vez, numa frase e sem cobrar, chamar menos; se ela aceitar, use ajustar_lembretes com acao menos.`,
   },
 }
@@ -382,4 +394,9 @@ export function regraMenos(l: { tipo: TipoLembrete; repeticao: Repeticao; interv
   }
   if (l.repeticao === 'todo_dia') return { repeticao: 'dias_uteis' }
   return { ligado: false }
+}
+
+/** Texto que fala de um cartão "aqui embaixo" pra confirmar (sem cartão nenhum, é promessa vazia). */
+export function prometeCartao(t: string): boolean {
+  return /(aqui embaixo|aqui em baixo|é só confirmar|me d[áa] o ok|toca nele|below|just confirm|aquí abajo|solo confirma|ci-dessous|नीचे)/i.test(t)
 }

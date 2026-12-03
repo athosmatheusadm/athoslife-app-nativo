@@ -870,7 +870,8 @@ const ACAO_PROGRAMAR = `- programar_refeicao: quando ela pedir pra deixar comida
 - Se o contexto tem "Plano de referência de dieta", cada dia da Dieta JÁ mostra esse plano apagadinho em cada refeição, com o ✓ pra registrar. Quando ela quiser "o dia de amanhã no lugar" e tiver plano, diga isso (não precisa programar nada); use programar_refeicao só pra trocar ou acrescentar algo.`
 const ACAO_EMOCIONAL = `- pausar_life_hoje: ver PAUSA DO DIA.`
 const ACAO_LEMBRETE = `- criar_lembrete: você PODE lembrar ela de coisas, com notificação no celular. Quando ela pedir ("me lembra das refeições", "me avisa da água a partir das 13h", "me lembra do treino", "daqui a 5 minutos me lembra de…") ou aceitar um lembrete que você ofereceu, chame nesta resposta, com todos os lembretes do pedido de uma vez. Nunca diga que não consegue lembrar ou avisar. Se ela pediu pra deixar comida no lugar E lembrar, mande a comida em itens de cada refeição: o mesmo cartão programa e lembra. Ofereça lembrete quando ajudar de verdade (dia corrido, esquece de beber água, pula refeição), no máximo uma vez na conversa. O app mostra o cartão com os horários pra ela ajustar e confirmar: escreva só uma frase curta junto (ex.: "Fechado, do almoço até a noite eu tô contigo."), sem listar os horários e sem dizer que criou, agendou ou salvou. O Life manda no máximo 6 avisos por dia e nada entre 22h e 7h.
-- ajustar_lembretes: ela quer menos lembretes seus ou parar algum, ou aceitou a sua oferta de chamar menos.`
+- ajustar_lembretes: ela quer menos lembretes seus ou parar algum, ou aceitou a sua oferta de chamar menos.
+- Ela PERGUNTA quais lembretes tem ("quais lembretes você deixou?", "o que tá marcado?"): NÃO chame ferramenta. Responda em texto, curto, com o que está em LEMBRETES DO LIFE JÁ COMBINADOS (horário e o que é); se não tiver nenhum, diga que ainda não tem e ofereça montar. Os dela, de Notificações, você não vê.`
 
 
 /**
@@ -1655,6 +1656,11 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
   } else if (pareceReceitaCompleta(resposta)) {
     resposta = (montarAqui ? RESPOSTA_RECEITA_AQUI : RESPOSTA_RECEITA_NO_CHEF)[loc.idioma]
     status = 'receita_no_chat'
+  } else if (pedeLembretes && !resposta.includes('[[') && LB.prometeCartao(resposta)) {
+    // Copiou do histórico "tá aqui embaixo, é só confirmar" sem chamar a
+    // ferramenta (03/12): não promete cartão que não aparece.
+    resposta = LB.TXT_LEMBRETE[loc.idioma].semCartao
+    status = 'lembrete_sem_cartao'
   }
   if (!feito && status !== 'fora_tema') {
     const oferta = await ofertaSalvarRestricao(sb, userId, mensagem, loc.idioma)
@@ -2879,7 +2885,7 @@ async function contextoLembretes(sb: Sb, userId: string, hoje: string, idioma: I
     emSegundoPlano(Promise.resolve(sb.from('life_lembretes').update({ oferta_menos_em: new Date().toISOString() })
       .eq('user_id', userId).eq('ligado', true).in('tipo', ignorados)))
   }
-  const linha = (desc.length ? `\n${tl.ativos}: ${desc.join('; ')}.` : '') +
+  const linha = `\n${tl.ativos}: ${desc.length ? desc.join('; ') : tl.nenhum}.` +
     (ignorados.length ? `\n${tl.ignorados(LB.nomesTipos(ignorados, 'pt-BR'))}` : '')
   return { ligado: true, linha, ignorados }
 }

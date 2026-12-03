@@ -6753,11 +6753,42 @@ pedido todo por causa da parte do lembrete.
 **Validado:** typecheck, build e testes das funções (209 passando, incluindo
 os novos). A regra de agendamento do app foi testada à parte.
 
-**Pendências, nesta ordem:**
-1. Aplicar a migração (precisa do ok do dono).
-2. Deploy de `ai-proxy` e `life-push`, depois `node scripts/smoke-life.mjs`.
-3. Conversa de verdade na conta QA: pedir lembrete e conferir o cartão e a
-   linha no banco.
-4. APK: lembrete para daqui a 5 min, fechar o app e ver a notificação chegar.
-   Conferir a linha no banco e a tela Notificações.
-5. Merge do PR só depois do item 1 (banco primeiro).
+**No ar (03/12, autorização do dono no chat):**
+- Migração **APLICADA**: as 2 tabelas (4 e 2 políticas), as funções e as
+  chaves `lembretes_chat` e `rotina_push` = 1.
+- Deploy de `ai-proxy` e `life-push`; smoke ok.
+- `life-push` rodando pelo cron a cada 15 min e respondendo 200.
+
+**Testado pelo Claude na conta qa.claude (pedidos pelo chat, com
+`recursos` igual ao do app novo):**
+- "almoço + água das 13h às 18h": cartão com almoço e água de hora em hora.
+- "remédio daqui a 5 minutos": lembrete livre às 12:46.
+- "hoje tô na correria, jantar; café todo dia a partir de amanhã": jantar
+  19:30 só hoje e café 08:00 todo dia.
+- "remind me… 3pm to 6pm": água 15h–18h a cada 60 min.
+- Gravação com o login da pessoa, como o app faz:
+  - grava o lote;
+  - recusa 23:30 (silêncio);
+  - a outra conta não vê nada;
+  - liga/desliga funciona;
+  - toque na notificação grava.
+- `life_lembretes_ignorados` (teste com rollback): 3 dias sem toque →
+  `{lanche}`; com toque ontem → vazio.
+- Dados de teste apagados.
+
+**Corrigido no teste:**
+- "Quais lembretes você deixou?" fazia o Life abrir um cartão novo. Agora ele
+  responde com a lista ("remédio às 12h46, água de hora em hora das 13h às
+  18h e jantar às 19h30"). Se não houver nenhum, ele diz isso.
+- O Life copiava do histórico "tá aqui embaixo, é só confirmar" sem mandar
+  cartão. Agora o servidor troca essa frase por uma honesta
+  (`prometeCartao`, status `lembrete_sem_cartao`).
+
+**Não testado (precisa de celular):** a notificação chegar com o app
+fechado, o ✓ "Comi" e a tela de Notificações no APK. O `ai-proxy` já está no
+ar, mas o APK atual não manda `'lembretes'`, então ninguém vê o cartão até o
+APK novo.
+
+**Pendências:**
+1. Gerar o APK e fazer o teste dos 5 min no celular.
+2. Merge do PR #13.

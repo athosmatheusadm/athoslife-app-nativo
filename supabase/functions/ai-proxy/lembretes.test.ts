@@ -2,7 +2,7 @@
 import { deepStrictEqual as igual, ok } from 'node:assert'
 import {
   ajustarAoSilencio, copoTipico, horaAprendida, horariosAgua, hhmm, intervaloAgua, lerDia, lerHora, lerPedidos, lerRepeticao,
-  lerTipo, nomesTipos, regraMenos, textoDoModeloServe, TXT_LEMBRETE,
+  lerTipo, nomesTipos, prometeCartao, regraMenos, textoDoModeloServe, TXT_LEMBRETE,
 } from './lembretes.ts'
 
 const HOJE = '2026-12-03' // quinta
@@ -100,4 +100,10 @@ Deno.test('textos em todos os idiomas', () => {
     ok(t.menosOferta('água').includes('água'))
   }
   igual(nomesTipos(['agua', 'almoco'], 'pt-BR'), 'água e almoço')
+})
+
+Deno.test('promessa de cartão sem cartão é pega', () => {
+  ok(prometeCartao('Tá aqui embaixo, é só confirmar. Se quiser outro horário, toca nele.'))
+  ok(!prometeCartao('Hoje estão marcados: remédio às 12h46 e jantar às 19h30.'))
+  for (const t of Object.values(TXT_LEMBRETE)) ok(!prometeCartao(t.semCartao))
 })
