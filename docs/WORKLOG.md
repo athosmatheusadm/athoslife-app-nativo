@@ -6792,3 +6792,47 @@ APK novo.
 **Pendências:**
 1. Gerar o APK e fazer o teste dos 5 min no celular.
 2. Merge do PR #13.
+
+## 2026-12-03 (tarde) — Bônus da lista, site em fr/hi, pacote pra Vercel (branch `cores-lista`, sobre `lembretes-life`)
+
+**Decisões do dono:**
+- Quem não entrou pela lista fica só com o verde.
+- Quem já usava amarelo/rosa fica com as duas.
+- Quem entrou pela lista escolhe UMA cor (amarelo ou rosa) e não troca depois.
+- Apoiador Anjo, pérola e auréola: só para quem paga.
+- Site sem alemão.
+
+**App:**
+- Migração `db/athoslife_cor_bonus_lista_migration.sql` (**NÃO APLICADA**).
+  Testada com rollback no banco real.
+  - Coluna `life_cor_bonus`, que o usuário não consegue editar.
+  - Funções `minhas_cores_life` e `escolher_cor_bonus` (marca
+    `pre_registros.bonus_entregue`).
+  - Trigger `so_lista`.
+  - Quem usa amarelo hoje (1 conta) vira "ambas".
+- Personalizar o Life: amarelo/rosa travados fora da lista. Na lista, aparece
+  "escolha uma, fica sua", com confirmação. Textos nos 6 idiomas.
+- **Atenção:** depois de aplicar a migração, quem está no APK antigo e tocar em
+  amarelo/rosa vê "não deu pra salvar". Melhor aplicar junto com o APK novo.
+
+**Site (repo do Higgsfield, commit 797881c):**
+- Francês e hindi na página, na Privacidade (fr = RGPD/CNIL, 3114;
+  hi = DPDP 2023, Tele-MANAS 14416) e em Excluir conta.
+- Idioma escolhido também pelo país (francófonos → fr).
+- Tirada a promessa do "Apoiador Anjo" para quem entra na lista (os 4
+  idiomas antigos também). Agora a lista dá 7 dias + amarelo ou rosa.
+- `site/vercel.mjs` gera `app/vercel/`: Edge Functions com a mesma escolha de
+  idioma e preço (`x-vercel-ip-country`), `public/` e `vercel.json`.
+- Cópia no PC: `Downloads/athos life app nativo/site-vercel/` (LEIA-ME
+  dentro). Na versão Vercel, a política diz "Vercel" no lugar de
+  "Cloudflare".
+- Testado: os 6 idiomas, preço por país, o JS do formulário em cada idioma
+  sem erro, e prints de celular em fr/hi.
+- Deploy no Higgsfield disparado. O site continua fechado (401) até o
+  `publish_website`.
+
+**Pendências:**
+1. Dono conferir o site.
+2. Decidir onde publicar: Higgsfield ou Vercel.
+3. Na Vercel, trocar SEU-DOMINIO no sitemap.
+4. Aplicar a migração das cores junto com o APK novo.
