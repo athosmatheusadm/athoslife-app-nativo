@@ -6849,3 +6849,4 @@ APK novo.
 **Validado**: migração do site testada com rollback e pela API pública (linhas de teste apagadas); migração do app testada com rollback (conta existente → rosa, conta nova → amarela, bônus marcado entregue); frames do foco.html com skin em chef/treino; curva do roxo 70→81 em 5 dias, verde no 14º; typecheck e build ok.
 
 **Pendências**: push do GitHub (token expirado); aplicar a migração de cores junto do APK novo; publicar o site na Vercel (login por device code não completou); prévia privada do site: artifact 0e6692b1.
+- Adendo (noite): site com o Life vivo (motor `foco.html` do app, já com a skin) nos cartões da escolha — parado até ser escolhido; o escolhido ri (p_gig) e fica sorrindo (feliz), sem pulo (dono). Higgsfield c7631b4; pacote Vercel no PC atualizado; prévia no artifact 0e6692b1. Vercel: login por device code não completou → próximo passo é token de 1 dia criado pelo dono.
