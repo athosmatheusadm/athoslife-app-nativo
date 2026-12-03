@@ -281,6 +281,25 @@ export const profileRepository = {
     await atualizarPerfil({ life_cor: cor, life_acessorio: acessorio })
   },
 
+  /**
+   * Cores bônus (03/12): amarelo/rosa só pra quem entrou pela lista de espera
+   * (escolhe uma) ou já usava antes ("ambas"). Sem rede ou banco antigo: nada extra.
+   */
+  async minhasCoresLife(): Promise<{ naLista: boolean; bonus: 'amarelo' | 'rosa' | 'ambas' | null }> {
+    const { data, error } = await supabase.rpc('minhas_cores_life')
+    if (error || !data) return { naLista: false, bonus: null }
+    const d = data as { na_lista?: boolean; bonus?: string | null }
+    const bonus = d.bonus === 'amarelo' || d.bonus === 'rosa' || d.bonus === 'ambas' ? d.bonus : null
+    return { naLista: d.na_lista === true, bonus }
+  },
+
+  /** Escolha única da cor da lista de espera (grava e já veste o Life). */
+  async escolherCorBonus(cor: 'amarelo' | 'rosa'): Promise<'ok' | 'ja_escolheu' | 'fora_da_lista' | 'erro'> {
+    const { data, error } = await supabase.rpc('escolher_cor_bonus', { p_cor: cor })
+    if (error) return 'erro'
+    return data === 'ok' || data === 'ja_escolheu' || data === 'fora_da_lista' ? data : 'erro'
+  },
+
   async atualizarMetaAgua(metaMl: number): Promise<void> {
     await atualizarPerfil({ agua_meta_ml: metaMl })
   },

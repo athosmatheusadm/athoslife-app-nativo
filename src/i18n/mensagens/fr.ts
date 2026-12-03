@@ -1495,6 +1495,12 @@ export const fr: Mensagens = {
       nenhum: 'Aucun',
       aureola: 'Auréole',
       soFundador: 'Le nacré et l\'auréole sont réservés aux Fondateurs — Soutiens Anges d\'ATHOSlife.',
+      soLista: 'Le jaune et le rose clair sont un cadeau pour celles et ceux inscrits sur la liste d’attente du site.',
+      presenteLista: 'Tu t’es inscrit·e sur la liste d’attente : choisis le jaune ou le rose clair en cadeau. Un seul choix possible.',
+      escolhaUma: (cor: string) => `${cor} devient la couleur de ton Life, cadeau de la liste d’attente. Impossible de passer à l’autre ensuite. Tu choisis ?`,
+      escolher: (cor: string) => `Choisir ${cor}`,
+      agoraNao: 'Pas maintenant',
+      suaCor: (cor: string) => `${cor} est ton cadeau de la liste d’attente.`,
       erro: 'Impossible d\'enregistrer pour l\'instant. Réessaie.',
     },
     conquistas: {

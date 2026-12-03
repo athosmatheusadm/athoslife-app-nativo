@@ -1489,6 +1489,12 @@ export const es: Mensagens = {
       nenhum: 'Ninguno',
       aureola: 'Aureola',
       soFundador: 'Perla y aureola son de los Fundadores — Apoyadores Ángel de ATHOSlife.',
+      soLista: 'El amarillo y el rosa clarito son un regalo para quien se apuntó en la lista de espera del sitio.',
+      presenteLista: 'Te apuntaste en la lista de espera: elige amarillo o rosa clarito de regalo. Solo se elige una vez.',
+      escolhaUma: (cor: string) => `${cor} será el color de tu Life, regalo de la lista de espera. Después no se puede cambiar por el otro. ¿Lo eliges?`,
+      escolher: (cor: string) => `Elegir ${cor}`,
+      agoraNao: 'Ahora no',
+      suaCor: (cor: string) => `${cor} es tu regalo de la lista de espera.`,
       erro: 'No se pudo guardar ahora. Inténtalo de nuevo.',
     },
     conquistas: {

@@ -1503,6 +1503,12 @@ export const ptBR = {
       nenhum: 'Nenhum',
       aureola: 'Auréola',
       soFundador: 'Pérola e auréola são dos Fundadores — Apoiadores Anjo do ATHOSlife.',
+      soLista: 'Amarelo e rosa clarinho são presente de quem entrou na lista de espera do site.',
+      presenteLista: 'Você entrou pela lista de espera: escolha amarelo ou rosa clarinho de presente. A escolha é uma só.',
+      escolhaUma: (cor: string) => `${cor} fica sendo a cor do seu Life, presente da lista de espera. Depois não dá pra trocar pela outra. Escolher?`,
+      escolher: (cor: string) => `Escolher ${cor}`,
+      agoraNao: 'Agora não',
+      suaCor: (cor: string) => `${cor} é o seu presente da lista de espera.`,
       erro: 'Não deu pra salvar agora. Tente de novo.',
     },
     conquistas: {

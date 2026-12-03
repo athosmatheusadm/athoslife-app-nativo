@@ -8,9 +8,11 @@ import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * Perfil → Personalizar o Life (dono, 18/11/2026): a pessoa escolhe a cor do
- * Life (Home e o Life de cada tela). Verde, amarelo e rosa clarinho pra todo
- * mundo; pérola e auréola pro Fundador e pra conta admin (o banco também
- * confere). A auréola combina com qualquer cor.
+ * Life (Home e o Life de cada tela). Verde pra todo mundo; amarelo e rosa
+ * clarinho são o presente da lista de espera do site (escolhe UMA, fica dela;
+ * quem já usava antes de 03/12 ficou com as duas); pérola e auréola pro
+ * Fundador e pra conta admin. O banco confere tudo. A auréola combina com
+ * qualquer cor.
  *
  * As amostras são a cor da pele do Life no motor animado (foco.html), não
  * cores de interface — por isso ficam fora dos tokens.
@@ -30,10 +32,42 @@ export function PersonalizarLife() {
   const [ehFundador, setEhFundador] = useState(false)
   const fundador = ehFundador || Boolean(profile?.isAdmin)
   const [erro, setErro] = useState(false)
+  const [cores, setCores] = useState<{ naLista: boolean; bonus: 'amarelo' | 'rosa' | 'ambas' | null }>({ naLista: false, bonus: null })
+  /** Cor da lista esperando o "Escolher" (a escolha é uma só). */
+  const [aEscolher, setAEscolher] = useState<'amarelo' | 'rosa' | null>(null)
+  const [escolhendo, setEscolhendo] = useState(false)
 
   useEffect(() => {
     void meuNumeroFundador().then((n) => setEhFundador(n !== null)).catch(() => setEhFundador(false))
+    void profileRepository.minhasCoresLife().then(setCores)
   }, [])
+
+  const admin = Boolean(profile?.isAdmin)
+  const ehBonus = (c: CorLife | null): c is 'amarelo' | 'rosa' => c === 'amarelo' || c === 'rosa'
+  const liberada = (c: CorLife | null) => {
+    if (c === null) return true
+    if (c === 'perola') return fundador
+    return admin || cores.bonus === 'ambas' || cores.bonus === c || cor === c
+  }
+  const podeEscolher = cores.naLista && cores.bonus === null && !admin
+
+  async function confirmarEscolha() {
+    if (!aEscolher || escolhendo) return
+    setEscolhendo(true)
+    setErro(false)
+    const r = await profileRepository.escolherCorBonus(aEscolher)
+    setEscolhendo(false)
+    if (r === 'ok') {
+      setCores((c) => ({ ...c, bonus: aEscolher }))
+      setCor(aEscolher)
+      setAEscolher(null)
+      await refresh()
+      return
+    }
+    setAEscolher(null)
+    if (r === 'ja_escolheu' || r === 'fora_da_lista') setCores(await profileRepository.minhasCoresLife())
+    else setErro(true)
+  }
 
   async function salvar(novaCor: CorLife | null, novoAcessorio: AcessorioLife | null) {
     const antes = { cor, acessorio }
@@ -73,8 +107,11 @@ export function PersonalizarLife() {
               type="button"
               role="radio"
               aria-checked={cor === op.valor}
-              disabled={op.fundador && !fundador}
-              onClick={() => void salvar(op.valor, acessorio)}
+              disabled={!liberada(op.valor) && !(podeEscolher && ehBonus(op.valor))}
+              onClick={() => {
+                if (!liberada(op.valor) && ehBonus(op.valor)) setAEscolher(op.valor)
+                else void salvar(op.valor, acessorio)
+              }}
               className={opcao(cor === op.valor)}
             >
               <span className="h-6 w-6 rounded-full border border-content-dim/40" style={{ backgroundColor: op.amostra }} aria-hidden="true" />
@@ -82,6 +119,39 @@ export function PersonalizarLife() {
             </button>
           ))}
         </div>
+        {aEscolher ? (
+          <div className="mt-3 rounded-xl border border-brand/40 bg-surface-2 p-3.5">
+            <p className="text-sm text-content-mid">{t.escolhaUma(t.cores[aEscolher])}</p>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                disabled={escolhendo}
+                onClick={() => void confirmarEscolha()}
+                className="min-h-11 flex-1 rounded-xl bg-brand text-sm font-bold text-brand-ink active:scale-[0.98] disabled:opacity-50"
+              >
+                {t.escolher(t.cores[aEscolher])}
+              </button>
+              <button
+                type="button"
+                disabled={escolhendo}
+                onClick={() => setAEscolher(null)}
+                className="min-h-11 rounded-xl border border-surface-4 px-4 text-sm font-semibold text-content-mid disabled:opacity-50"
+              >
+                {t.agoraNao}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-2 text-micro text-content-low">
+            {podeEscolher
+              ? t.presenteLista
+              : cores.bonus === 'amarelo' || cores.bonus === 'rosa'
+                ? t.suaCor(t.cores[cores.bonus])
+                : cores.bonus === 'ambas' || admin
+                  ? ''
+                  : t.soLista}
+          </p>
+        )}
       </section>
 
       <section className="mx-5 mt-6">

@@ -1489,6 +1489,12 @@ export const en: Mensagens = {
       nenhum: 'None',
       aureola: 'Halo',
       soFundador: 'Pearl and halo belong to Founders — ATHOSlife Angel Supporters.',
+      soLista: 'Yellow and light pink are a gift for people who joined the waitlist on the website.',
+      presenteLista: 'You joined the waitlist: pick yellow or light pink as your gift. You can only choose once.',
+      escolhaUma: (cor: string) => `${cor} becomes your Life’s color, a gift from the waitlist. You can’t switch to the other one later. Choose it?`,
+      escolher: (cor: string) => `Choose ${cor}`,
+      agoraNao: 'Not now',
+      suaCor: (cor: string) => `${cor} is your waitlist gift.`,
       erro: 'Couldn\'t save right now. Try again.',
     },
     conquistas: {
