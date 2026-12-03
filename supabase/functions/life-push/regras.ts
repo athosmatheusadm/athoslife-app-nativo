@@ -13,9 +13,18 @@ export type MotivoPush =
   | 'evento_hoje' | 'evento_amanha' | 'evento_ontem' | 'marco' | 'pesado' | 'risco' | 'sumiu'
   // Antecipar (14/11): padrões firmes que o banco calcula (life_antecipar).
   | 'treino_vespera' | 'treino_hoje' | 'dia_dificil' | 'dia_risco'
+  // Rotina (03/12): passou da hora em que ela costuma comer e nada ainda — o Life pergunta como ela está.
+  | 'rotina'
 export type Momento = 'manha' | 'meio_dia' | 'noite'
 
 export const MAX_POR_DIA = 2
+/** Teto de TUDO que o Life manda num dia: push + lembretes do chat (03/12). */
+export const MAX_TOTAL_DIA = 6
+/** Silêncio do Life: nada antes das 7h nem a partir das 22h, mesmo acordado. */
+const SILENCIO_FIM = 7 * 60
+const SILENCIO_INICIO = 22 * 60
+/** Acabou de registrar comida ou água: o Life não chama logo em seguida. */
+const DEPOIS_DE_REGISTRO_MS = 60 * 60_000
 const ENTRE_ENVIOS_MS = 4 * 3_600_000
 const DEPOIS_DE_CONVERSA_MS = 3 * 3_600_000
 const IGNORADOS_PRA_DESCANSAR = 3
@@ -87,6 +96,14 @@ export interface DadosPush {
   agradavelUltimosDias: readonly { data: string; agradavel: number }[]
   ultimaAtividade: string | null
   antecipar: Antecipar | null
+  /** Avisos dos lembretes do chat que valem hoje (life_lembretes). Entram no teto do dia. */
+  avisosLembretesHoje?: number
+  /** Tipos com lembrete do chat hoje: o push de rotina não repete a mesma refeição. */
+  lembretesHojeTipos?: readonly string[]
+  /** Último registro de comida ou água. */
+  ultimoRegistro?: Date | null
+  /** Horário em que ela costuma registrar cada refeição (5+ dias em 14) e se já registrou hoje. */
+  rotina?: readonly { tipo: string; minuto: number; feitoHoje: boolean }[] | null
 }
 
 export interface Decisao {
@@ -138,10 +155,13 @@ export function podeFalarAgora(d: DadosPush): boolean {
   if (d.pausadoHoje || d.sinalSensivel || d.momentos.length === 0) return false
   // Nem colado no sono: até 1 h antes de dormir.
   if (!acordado(d.minutoLocal, d.acordar, d.dormir) || !acordado(d.minutoLocal + 60, d.acordar, d.dormir)) return false
+  if (d.minutoLocal < SILENCIO_FIM || d.minutoLocal >= SILENCIO_INICIO) return false
   if (!d.momentos.includes(momentoDe(d.minutoLocal))) return false
   const t = d.agora.getTime()
   const hoje = d.envios.filter((e) => t - Date.parse(e.criadoEm) < 20 * 3_600_000)
   if (hoje.length >= MAX_POR_DIA) return false
+  if (hoje.length + (d.avisosLembretesHoje ?? 0) >= MAX_TOTAL_DIA) return false
+  if (d.ultimoRegistro && t - d.ultimoRegistro.getTime() < DEPOIS_DE_REGISTRO_MS) return false
   if (d.envios[0] && t - Date.parse(d.envios[0].criadoEm) < ENTRE_ENVIOS_MS) return false
   if (d.ultimaConversa && t - d.ultimaConversa.getTime() < DEPOIS_DE_CONVERSA_MS) return false
   return true
@@ -224,7 +244,15 @@ export function decidirPush(d: DadosPush): Decisao | null {
     }
   }
 
-  // 6. Sumiu: 2+ dias sem registrar nada. Volta a chamar a cada 3 dias, e
+  // 6. Rotina: 30–75 min depois da hora em que ela costuma registrar a refeição
+  // e nada ainda hoje (nem lembrete do chat pra essa refeição). Só pra quem está
+  // por aqui; uma vez por dia. A frase pergunta do dia, nunca cita comida.
+  if (d.rotina?.length && d.ultimaAtividade && diffDias(d.ultimaAtividade, d.hoje) <= 1) {
+    const r = d.rotina.find((x) => !x.feitoHoje && !(d.lembretesHojeTipos ?? []).includes(x.tipo) && entre(min, x.minuto + 30, x.minuto + 75))
+    if (r && livre('rotina', 'rotina', 1)) return { motivo: 'rotina', chave: 'rotina' }
+  }
+
+  // 7. Sumiu: 2+ dias sem registrar nada. Volta a chamar a cada 3 dias, e
   // depois de 3 chamadas sem resposta descansa (motivoDescansando).
   if (d.ultimaAtividade) {
     const dias = diffDias(d.ultimaAtividade, d.hoje)

@@ -171,7 +171,7 @@ export const profileRepository = {
   },
 
   /**
-   * Pede os 3 dias de teste grátis. Quem decide é o servidor: uma vez por
+   * Pede o teste grátis (3 dias; 7 pra quem entrou na lista do site). Quem decide é o servidor: uma vez por
    * conta e por aparelho, com e-mail confirmado e não descartável.
    */
   async liberarTesteGratis(aparelho: string): Promise<StatusTesteGratis> {

@@ -203,3 +203,29 @@ Deno.test('frases de dia difícil e dia de risco não citam ânimo, hábito nem 
     }
   }
 })
+
+Deno.test('lembretes do chat (03/12): teto de 6 somando tudo, silêncio 22h–7h, nada logo depois de registrar', () => {
+  const s = { ultimaAtividade: '2026-11-07' }
+  ok(podeFalarAgora(base({ ...s, avisosLembretesHoje: 5 })))
+  // 5 lembretes + 1 push hoje = 6: nada mais
+  equal(podeFalarAgora(base({ ...s, avisosLembretesHoje: 5, envios: [{ motivo: 'sumiu', criadoEm: horasAtras(5), abertoEm: null }] })), false)
+  equal(podeFalarAgora(base({ ...s, avisosLembretesHoje: 6 })), false)
+  // acordada até 1h, mas 22h30 é silêncio do Life
+  equal(podeFalarAgora(base({ ...s, dormir: 60, minutoLocal: 22 * 60 + 30 })), false)
+  // registrou água há 20 min
+  equal(podeFalarAgora(base({ ...s, ultimoRegistro: new Date(AGORA.getTime() - 20 * 60_000) })), false)
+  ok(podeFalarAgora(base({ ...s, ultimoRegistro: new Date(AGORA.getTime() - 2 * 3_600_000) })))
+})
+
+Deno.test('rotina: passou da hora de costume e nada hoje → pergunta do dia; com lembrete do chat, não', () => {
+  // lanche costuma ser 14h; agora 15h (60 min depois), nada registrado hoje
+  const rotina = [{ tipo: 'lanche', minuto: 14 * 60, feitoHoje: false }]
+  equal(decidirPush(base({ rotina }))?.motivo, 'rotina')
+  equal(decidirPush(base({ rotina: [{ ...rotina[0]!, feitoHoje: true }] })), null)
+  equal(decidirPush(base({ rotina, lembretesHojeTipos: ['lanche'] })), null)
+  equal(decidirPush(base({ rotina: [{ ...rotina[0]!, minuto: 12 * 60 }] })), null) // 3 h depois: passou a janela
+  for (const idioma of ['pt-BR', 'en', 'es', 'fr', 'hi'] as Idioma[]) {
+    const t = textoFixo({ motivo: 'rotina', chave: 'rotina' }, idioma, null, '2026-11-10', 15)
+    ok(fraseValida(t, [], false), `${idioma}: ${t}`)
+  }
+})

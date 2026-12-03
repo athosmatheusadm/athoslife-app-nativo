@@ -37,6 +37,8 @@ import {
 import { TextoLife } from './baloes'
 import { RegistroNoChat } from './RegistroNoChat'
 import { ProgramarNoChat } from './ProgramarNoChat'
+import { LembretesNoChat } from './LembretesNoChat'
+import { avisarLembretesLifeMudaram } from '@data/notifications/lembretesLife'
 import { avisarPlanoAplicado } from '@app/eventosLife'
 import { EVENTO_AGUA_MUDOU } from '@app/IntegracoesNativas'
 import { EVENTO_AVISOS } from '@data/notifications/avisosLife'
@@ -138,6 +140,7 @@ export function LifeChatSheet(props: { onFechar: () => void; foco?: FocoLife; hu
   const pendentesMemoria = useRef<LembrancaPendente[]>([])
   const [registro, setRegistro] = useState<Extract<AcaoLife, { tipo: 'registrar_itens' }> | null>(null)
   const [programar, setProgramar] = useState<Extract<AcaoLife, { tipo: 'programar_itens' }> | null>(null)
+  const [lembretes, setLembretes] = useState<Extract<AcaoLife, { tipo: 'lembretes_propostos' }> | null>(null)
   const [pausado, setPausado] = useState(false)
   const [mudandoPausa, setMudandoPausa] = useState(false)
   // Mensagem que falhou: reenviar o mesmo texto usa o mesmo id (sem ação em dobro).
@@ -213,6 +216,9 @@ export function LifeChatSheet(props: { onFechar: () => void; foco?: FocoLife; hu
     setRegistro(acao?.tipo === 'registrar_itens' ? acao : null)
     // O cartão de "deixar no lugar" fica até a pessoa responder (vira Desfazer depois).
     if (acao?.tipo === 'programar_itens') setProgramar(acao)
+    // Cartão de lembretes: fica até ela confirmar ou dizer "agora não" (vira Desfazer depois).
+    if (acao?.tipo === 'lembretes_propostos') setLembretes(acao)
+    if (acao?.tipo === 'lembretes_mudaram') avisarLembretesLifeMudaram()
     if (acao?.tipo === 'refeicao_atualizada') avisarRegistroDoDia()
     if (acao?.tipo === 'treino_atualizado') avisarPlanoAplicado({ tipo: 'treino', local: acao.local })
     if (acao?.tipo === 'aviso_agendado') window.dispatchEvent(new Event(EVENTO_AVISOS))
@@ -582,6 +588,22 @@ export function LifeChatSheet(props: { onFechar: () => void; foco?: FocoLife; hu
               onCancelar={() => {
                 setProgramar(null)
                 setHistorico((h) => [...h, { autor: 'life', texto: tc.programar.cancelado }])
+              }}
+            />
+          )}
+
+          {lembretes && (
+            <LembretesNoChat
+              key={lembretes.lembretes.map((l) => l.chave).join()}
+              acao={lembretes}
+              onPronto={(texto) => setHistorico((h) => [...h, { autor: 'life', texto }])}
+              onDesfeito={(texto) => {
+                setLembretes(null)
+                setHistorico((h) => [...h, { autor: 'life', texto }])
+              }}
+              onCancelar={(texto) => {
+                setLembretes(null)
+                setHistorico((h) => [...h, { autor: 'life', texto }])
               }}
             />
           )}

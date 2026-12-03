@@ -6579,3 +6579,216 @@ guia quando a Play liberar.
 `android-build.yml`, que precisa dos secrets da keystore no repo); site 401
 (política/exclusão de conta com URL pública); chave `goog_` e RevenueCat
 B1–B7 quando a Play liberar; reserva da IA; camadas 3 e 4.
+
+## 2026-12-01 — PR #12 na main, AAB segurado pro Natal, skin do Life
+
+- `main` = b7a2e5b (PR #12, fast-forward, ok do dono).
+- **AAB segurado** (dono): sai junto com a versão de Natal + correções.
+- `.wslconfig` criado em `C:\Users\Auto Clima\` (memory=3GB, swap=6GB): o PC
+  tem só 4 GB no total. Vale depois de `wsl --shutdown`. Se não compilar,
+  usar o workflow `android-build.yml`.
+- Branch **`natal-e-correcoes`** (no GitHub), commit d3601fb: Life com skin
+  não mostra mais o verde parado antes da cor; cor/acessório reenviados no
+  "pronto"; `foco.html` só avisa pronto depois da textura da auréola. Falta
+  ver no APK.
+
+**Pendências:** dono explicar o bug "acessório preso à cor" (no código a
+auréola não pega a cor da pele; cor e auréola só se ligam pela trava de
+Fundador); dono dizer o que entra no Natal (receitas com tema `natal` no
+banco? gorro no Life? tema visual?); depois AAB; reserva da IA segurada;
+site 401; RevenueCat quando a Play liberar.
+
+## 2026-12-01 (tarde) — Auréola liberada pro admin
+
+- Token novo do GitHub funcionando (push ok, não salvo).
+- Bug "acessório preso à cor" era outro: a conta admin do dono não é
+  Fundador, então pérola e auréola ficavam travadas e ele não via. Decisão
+  do dono: auréola continua **só Fundador + admin**, com qualquer cor.
+- Migração `db/athoslife_life_visual_admin_migration.sql` **aplicada**:
+  trigger aceita `is_admin`. Teste com rollback: admin passa, usuário comum
+  continua bloqueado (`so_fundador`). `is_admin` não é editável pelo usuário.
+- `PersonalizarLife.tsx`: admin desbloqueia pérola e auréola na tela.
+
+**Pendências:** dono ver no APK; dono dizer o que entra no Natal; AAB depois
+(WSL agora com 3 GB); reserva da IA segurada; site 401; RevenueCat.
+
+## 2026-12-01 (noite) — Tela de entrada nova + login com Google (branch `login-novo`)
+
+- Pedido do dono: tela de entrada única (sem abas Entrar/Criar), ilustração
+  de ponta a ponta (~55%) com degradê, logo (ícone do Life + "athoslife"),
+  "Continuar com Google" (botão sólido, 52px, raio 14) e o link "Continuar
+  com e-mail", rodapé Política · Termos (50%), selo "Último usado"
+  (`localStorage` `athos.ultimoLogin`). Sem Apple: app só na Play (decisão
+  do dono). Como só há o Google, ele virou o botão sólido.
+- Formulário de e-mail (lógica igual) foi pra `/login/email`
+  (`LoginEmail.tsx`). `Login.tsx` é a tela nova.
+- Google: `@capgo/capacitor-social-login` 8.7.13 (só provedor Google no APK,
+  `capacitor.config.ts`) + `supabase.auth.signInWithIdToken` com nonce
+  (`src/data/auth/googleLogin.ts`). `VITE_GOOGLE_WEB_CLIENT_ID` vazio = botão
+  do Google some e o e-mail vira o botão sólido.
+- Imagem `public/assets/login-hero.png`: **falta o dono mandar**; até lá cai
+  no Life sobre o brilho da marca. Logo = `public/assets/icone-app.png`
+  (cópia do `ic_mascote_normal`).
+- Textos em pt-BR, pt-PT, en, es, fr, hi. Typecheck e build ok; `cap sync`
+  feito. Não deu pra tirar print (Chromium sem libs no WSL).
+
+**Pendências:** dono ativar Google no Firebase (projeto `athoslife-89511`) e
+mandar o ID do cliente Web + a chave secreta → ligar o Google no Supabase e
+pôr o ID no app; SHA-1 da chave de upload (`C9:FE:9F:00:B6:F8:8B:4A:50:39:
+42:8C:54:81:25:66:B1:E8:7D:7F`) no app Android do Firebase; depois do 1º
+AAB na Play, o SHA-1 da "chave de assinatura do app" também. O APK de teste
+do GitHub (debug, chave aleatória) **não** consegue entrar com Google: testar
+com APK assinado pela chave de upload. Ver no aparelho: tela, selo, teclado.
+- (01/12, mais tarde) Google **ligado no Supabase** (ID Web `1024491310815-lcvj…`,
+  sem segredo, nonce conferido; com autorização do dono). SHA-1 e SHA-256 da
+  chave de upload aceitas no Firebase. ID Web já no código (19d4fd0).
+  APK de teste assinado com a chave de upload: `~/android-tools/gerar-apk-teste.sh`
+  (compila numa cópia em `~/athos-build` por falta de RAM).
+- (01/12, tarde) Tela de entrada refeita **igual à montagem do dono**: arte
+  dele (`public/assets/login-hero.webp`, recorte até o logo ATHOSlife),
+  "Comece do *seu jeito.*" + "Sua jornada de saúde começa aqui." como texto
+  (6 idiomas), Google branco em pílula, link de e-mail, rodapé "Ao continuar…
+  Termos de Uso e Política de Privacidade" com links em lima. Tokens novos
+  `login-fundo` (1 30 19) e `login-lima` (135 227 1), tirados da arte; tela
+  sempre escura. Sem Apple (dono descartou por enquanto).
+- Pendente do dono: tabela Grátis x Premium no estilo da imagem dele (sugeri
+  arte só com os 3 Lifes no topo + tabela em texto; aguardando ok/arte).
+- (01/12, fim da tarde) **Perfil → Plano** no estilo da imagem do dono: arte
+  dos 3 Lifes nos arcos (`public/assets/planos-lifes.webp`, versão sem texto
+  que ele escolheu; clara de propósito, cartão arredondado), "O cuidado tem
+  lugar na sua rotina." + "E o Life está aqui para acompanhar você." em texto,
+  e o comparativo virou um cartão por benefício (ícone Lucide, título +
+  descrição, célula Grátis e célula Premium em destaque, número grande +
+  unidade). i18n `comparativo.linhas` ganhou `d`, `gratisUn`, `premiumUn`
+  (6 idiomas); números iguais aos de antes (limite_ia). Mesma branch
+  `login-novo`. Falta ver no APK (APK novo foi interrompido por falta de
+  memória; recompilar com o PC livre).
+
+## 2026-12-02 — Lista de espera do site: segurança + 7 dias pra quem entra
+
+- Site (Higgsfield, `athoslife.higgsfield.app`, commit 39ebdef no repo do
+  Higgsfield, deploy feito). Continua dando **401 ao público**: só abre com
+  `publish_website`, que também lista no feed da comunidade. O dono **já
+  aceitou o feed**, mas quer ver o site antes de publicar.
+- Formulário grava no Supabase (`entrar_na_sala` → `pre_registros`; tabela
+  sem leitura pública, RLS sem política). Melhorias:
+  - resposta **sempre igual** (antes "você já está na lista" deixava
+    descobrir se um e-mail estava lá); site mostra "Pronto, você está na
+    lista! Já somos N";
+  - campo invisível pega-robô (`.mel`) + limite no banco: 5 tentativas por
+    IP/hora (IP só em hash, apagado em 1 dia) e 300 inscrições novas por
+    10 min → erro `muitas_tentativas` com texto próprio;
+  - aviso embaixo do botão: e-mail só pra avisar do lançamento/bônus +
+    link da Política; `aceitou_contato = true` gravado;
+  - **7 dias grátis pra quem entra na lista, 3 sem a lista** (decisão do
+    dono): textos do site nos 4 idiomas; o preço Fundador não fala mais de
+    teste grátis.
+  - **Bug achado:** a versão em inglês do site tinha o script inteiro
+    quebrado (apóstrofo de "Couldn't" dentro de string JS): formulário e
+    animações não funcionavam em inglês. Corrigido com ’.
+- Migração `db/athoslife_lista_espera_segura_migration.sql` **APLICADA**
+  (autorização do dono): `entrar_na_sala` nova, tabela
+  `pre_registros_tentativas`, `liberar_teste_gratis` dá 7 dias se o e-mail
+  da conta está em `pre_registros`. Teste com rollback: novo e repetido
+  respondem igual; 6ª tentativa do mesmo IP bloqueada.
+- App: `email_nao_confirmado` não fala mais "3 dias" (6 idiomas).
+  typecheck ok.
+
+**Pendências:** dono ver o site e dar o ok → `publish_website`; bônus da
+lista (cor do Life / conquista Apoiador Anjo) ainda **não é entregue** no
+app pra quem está em `pre_registros` (só o teste de 7 dias); cópia local do
+site em `~/athoslife-site-backup` está desatualizada (fonte é o repo do
+Higgsfield).
+
+**Lista do dono pra entregar o site hoje (02/12):**
+1. Ver o site logado no Higgsfield (athoslife.higgsfield.app) e aprovar.
+2. Dar o ok → Claude roda `publish_website` (abre ao público + feed).
+3. Testar do celular, fora da conta do Higgsfield: entrar na lista com um
+   e-mail real seu.
+4. Decidir: entregar cor + Apoiador Anjo no app antes de divulgar, ou
+   divulgar já (os 7 dias já funcionam).
+5. Token novo do GitHub pra subir o 699fb34 (`login-novo`).
+
+## 2026-12-03 — Lembretes criados pelo Life no chat (branch `lembretes-life`)
+
+**Problema (conta knt, 03/12 14:03):** o Life respondeu "Não consigo
+acionar o salvamento nem criar um lembrete por aqui". Não existia lembrete
+pelo chat. Observação: o `programar` já ia em `recursos`; o Life desistiu do
+pedido todo por causa da parte do lembrete.
+
+**O que mudou:**
+- **Banco:** `db/athoslife_lembretes_life_migration.sql` (**NÃO APLICADA**).
+  - Tabelas `life_lembretes` e `life_lembretes_toques`, com RLS, travas de
+    hora (7h–22h) e teto de 40 por pessoa.
+  - Função `life_lembretes_ignorados` (só service_role).
+  - Chaves `lembretes_chat` e `rotina_push` em `life_config`.
+- **ai-proxy** (precisa deploy):
+  - Ferramenta `criar_lembrete`, só quando o app manda
+    `recursos: ['lembretes']`. Propõe um cartão e nada grava antes do ok.
+  - Ferramenta `ajustar_lembretes`: "chama menos" ou desligar, com
+    confirmação.
+  - Horário aprendido: ≥5 registros da refeição em 14 dias → mediana −12 min.
+    Sem histórico, usa as faixas do scanner.
+  - Água: intervalo pela meta e pelo tamanho do copo, entre 1 h e 3 h, numa
+    janela de horário.
+  - Tipo ignorado 3 dias seguidos → o Life oferece reduzir, na abertura ou
+    no chat.
+  - Lógica em `ai-proxy/lembretes.ts`, com 10 testes.
+- **life-push** (precisa deploy):
+  - Teto de 6 por dia contando push + lembretes; silêncio 22h–7h.
+  - Não manda se ela registrou algo na última hora.
+  - Regra nova "rotina": puxa conversa 30–75 min depois do horário típico
+    de uma refeição sem registro. Respeita pausa e `life_config`.
+- **App:**
+  - Cartão `LembretesNoChat`: seletor de hora do sistema, −15/+15,
+    repetição, intervalo da água e "Acompanhar refeição"; botões Confirmar
+    tudo / Agora não, e Desfazer depois.
+  - Agendamento local nos ids 960–970k (`lembretesLife.ts`). O lembrete do
+    dia do mesmo tipo não dobra.
+  - ✓ "Comi" na notificação registra a refeição programada.
+  - Seção "Criados pelo Life no chat" em Notificações: liga/desliga, exclui,
+    chave geral.
+  - Textos nos 6 idiomas; tabelas novas no "baixar meus dados".
+
+**Validado:** typecheck, build e testes das funções (209 passando, incluindo
+os novos). A regra de agendamento do app foi testada à parte.
+
+**No ar (03/12, autorização do dono no chat):**
+- Migração **APLICADA**: as 2 tabelas (4 e 2 políticas), as funções e as
+  chaves `lembretes_chat` e `rotina_push` = 1.
+- Deploy de `ai-proxy` e `life-push`; smoke ok.
+- `life-push` rodando pelo cron a cada 15 min e respondendo 200.
+
+**Testado pelo Claude na conta qa.claude (pedidos pelo chat, com
+`recursos` igual ao do app novo):**
+- "almoço + água das 13h às 18h": cartão com almoço e água de hora em hora.
+- "remédio daqui a 5 minutos": lembrete livre às 12:46.
+- "hoje tô na correria, jantar; café todo dia a partir de amanhã": jantar
+  19:30 só hoje e café 08:00 todo dia.
+- "remind me… 3pm to 6pm": água 15h–18h a cada 60 min.
+- Gravação com o login da pessoa, como o app faz:
+  - grava o lote;
+  - recusa 23:30 (silêncio);
+  - a outra conta não vê nada;
+  - liga/desliga funciona;
+  - toque na notificação grava.
+- `life_lembretes_ignorados` (teste com rollback): 3 dias sem toque →
+  `{lanche}`; com toque ontem → vazio.
+- Dados de teste apagados.
+
+**Corrigido no teste:**
+- "Quais lembretes você deixou?" fazia o Life abrir um cartão novo. Agora ele
+  responde com a lista ("remédio às 12h46, água de hora em hora das 13h às
+  18h e jantar às 19h30"). Se não houver nenhum, ele diz isso.
+- O Life copiava do histórico "tá aqui embaixo, é só confirmar" sem mandar
+  cartão. Agora o servidor troca essa frase por uma honesta
+  (`prometeCartao`, status `lembrete_sem_cartao`).
+
+**Não testado (precisa de celular):** a notificação chegar com o app
+fechado, o ✓ "Comi" e a tela de Notificações no APK. O `ai-proxy` já está no
+ar, mas o APK atual não manda `'lembretes'`, então ninguém vê o cartão até o
+APK novo.
+
+**Pendências:**
+1. Gerar o APK e fazer o teste dos 5 min no celular.
+2. Merge do PR #13.

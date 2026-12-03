@@ -31,6 +31,12 @@ const config: CapacitorConfig = {
     AthosInstagram: {
       facebookAppId: '',
     },
+    // Login com Google (01/12). Só o Google entra no APK; os outros
+    // provedores do plugin ficam de fora (Play Store, sem Apple/Facebook).
+    SocialLogin: {
+      providers: { google: true, facebook: false, apple: false, twitter: false },
+      logLevel: 1,
+    },
     LocalNotifications: {
       // Ícone da barra de status: o Life em branco (22/11; antes caía no
       // halter). Fica em android/res/drawable/ic_stat_life.xml.

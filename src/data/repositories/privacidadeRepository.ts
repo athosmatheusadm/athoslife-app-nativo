@@ -29,6 +29,8 @@ const TABELAS_EXPORTAVEIS = [
   'scan_historico',
   'life_pausas',
   'refeicoes_planejadas',
+  'life_lembretes',
+  'life_lembretes_toques',
 ] as const
 
 /** Pastas `<user_id>/` no Storage com arquivo da pessoa (Storage não apaga por SQL). */

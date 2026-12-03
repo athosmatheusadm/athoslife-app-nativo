@@ -10,6 +10,9 @@ import { nativo, replanejarLembretes } from '@data/notifications/lembretesDiario
 import { EVENTO_AVISOS, sincronizarAvisos } from '@data/notifications/avisosLife'
 import { buscarAberturaLife } from '@data/ai/aiProxy'
 import { aoTocarNoPush, registrarPush } from '@data/notifications/pushLife'
+import { ACAO_COMI, EVENTO_LEMBRETES_LIFE, registrarRefeicaoDoLembrete } from '@data/notifications/lembretesLife'
+import { lembretesLifeRepository } from '@data/repositories/lembretesLifeRepository'
+import type { TipoLembreteLife } from '@domain/rules/lembretesLife'
 
 const ROTAS = new Set(['/home', '/dieta', '/treinos', '/habitos'])
 
@@ -45,6 +48,8 @@ export function LembretesDoLife() {
     const tirarPlano = aoAplicarPlano(logoMais)
     // Pausou/retomou ou mudou o "Life puxa conversa": refaz na hora.
     const tirarPausa = aoMudarPausa(logoMais)
+    // Lembretes combinados com o Life no chat mudaram (cartão, Notificações, servidor).
+    window.addEventListener(EVENTO_LEMBRETES_LIFE, logoMais)
     const app = CapApp.addListener('appStateChange', ({ isActive }) => {
       if (isActive) {
         void replanejarLembretes(metaMl)
@@ -56,6 +61,7 @@ export function LembretesDoLife() {
       tirarRegistro()
       tirarPlano()
       tirarPausa()
+      window.removeEventListener(EVENTO_LEMBRETES_LIFE, logoMais)
       window.removeEventListener(EVENTO_AVISOS, sincronizar)
       void app.then((h) => h.remove())
     }
@@ -63,7 +69,22 @@ export function LembretesDoLife() {
 
   useEffect(() => {
     if (!nativo) return
-    const h = LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
+    const h = LocalNotifications.addListener('localNotificationActionPerformed', ({ notification, actionId }) => {
+      // Lembrete combinado com o Life no chat (03/12): anota o toque (o servidor
+      // aprende o que ela ignora) e, no ✓ "Comi", registra a refeição programada.
+      const lembreteId: unknown = notification.extra?.lembreteId
+      const tipoLembrete = notification.extra?.tipoLembrete as TipoLembreteLife | undefined
+      const dia: unknown = notification.extra?.dia
+      if (typeof lembreteId === 'string' && tipoLembrete && typeof dia === 'string') {
+        const comi = actionId === ACAO_COMI
+        void lembretesLifeRepository.registrarToque({ lembreteId, tipo: tipoLembrete, dia, acao: comi ? 'comi' : 'abriu' }).catch(() => {})
+        if (comi) {
+          void registrarRefeicaoDoLembrete(tipoLembrete, dia)
+            .then((ok) => navigate(ok ? '/home' : '/dieta'))
+            .catch(() => navigate('/dieta'))
+          return
+        }
+      }
       const rota: unknown = notification.extra?.rota
       if (typeof rota === 'string' && ROTAS.has(rota)) navigate(rota)
       // Check-in do Life: abre o chat (o Life do canto da Home escuta o pedido).

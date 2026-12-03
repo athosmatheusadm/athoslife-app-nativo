@@ -7,6 +7,7 @@ import { diaLeveHoje } from '@data/diaLeve'
 import { contatoRepository } from '@data/repositories/contatoRepository'
 import { sincronizarLembretesHabito } from './habitReminders'
 import { pushAtivo } from './pushLife'
+import { agendarLembretesLife } from './lembretesLife'
 import { aguaRepository } from '@data/repositories/aguaRepository'
 import { itensRefeicaoRepository } from '@data/repositories/itensRefeicaoRepository'
 import { pesoRepository } from '@data/repositories/pesoRepository'
@@ -90,7 +91,7 @@ export async function pedirPermissaoLembretes(): Promise<boolean> {
 }
 
 /** O que já foi feito hoje. Sem rede: trata como "não feito" (avisar a mais é melhor que calar). */
-async function feitoHoje(metaAguaMl: number): Promise<FeitoHoje> {
+async function feitoHoje(metaAguaMl: number): Promise<FeitoHoje & { ultimaAgua: Date | null }> {
   const hoje = new Date()
   const [agua, porTipo, status, treinou, concluiu, pesos] = await Promise.allSettled([
     aguaRepository.aguaDoDia(metaAguaMl),
@@ -109,7 +110,10 @@ async function feitoHoje(metaAguaMl: number): Promise<FeitoHoje> {
   const limitePeso = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 2)
   const ultimoPeso = pesos.status === 'fulfilled' ? pesos.value[pesos.value.length - 1] : undefined
 
+  const horasAgua = agua.status === 'fulfilled' ? agua.value.registros.map((r) => r.criadoEm.getTime()) : []
+
   return {
+    ultimaAgua: horasAgua.length ? new Date(Math.max(...horasAgua)) : null,
     aguaMetaBatida: agua.status === 'fulfilled' && metaAguaMl > 0 && agua.value.totalMl >= metaAguaMl,
     refeicoes,
     treino: (treinou.status === 'fulfilled' && treinou.value) || (concluiu.status === 'fulfilled' && concluiu.value),
@@ -164,13 +168,21 @@ async function replanejarAgora(metaAguaMl: number): Promise<void> {
   await sincronizarLembretesHabito(pausado).catch((e: unknown) => console.warn('lembretes de hábito: pausa falhou', e))
   await cancelarTodos()
   const checkins = await configCheckins()
-  if (!config.ligado && !checkins) return
-  if ((await LocalNotifications.checkPermissions()).display !== 'granted') return
 
   const [feito, dias] = await Promise.all([
     feitoHoje(metaAguaMl),
     treinoPlanoRepository.diasComExercicio().catch(() => new Set<never>()),
   ])
+  // Lembretes combinados com o Life no chat (03/12): agendados à parte; onde
+  // eles cobrem um tipo num dia, o lembrete do dia do mesmo tipo não dobra.
+  const cobertos = await agendarLembretesLife({ pausadoHoje: pausado, ultimaAgua: feito.ultimaAgua, feitasHoje: feito.refeicoes })
+    .catch((e: unknown) => {
+      console.warn('lembretes do Life: agendamento falhou', e)
+      return new Map<string, Set<string>>()
+    })
+  if (!config.ligado && !checkins) return
+  if ((await LocalNotifications.checkPermissions()).display !== 'granted') return
+
   const planejados = planejarLembretes({
     config,
     feitoHoje: feito,
@@ -179,7 +191,7 @@ async function replanejarAgora(metaAguaMl: number): Promise<void> {
     pausadoHoje: pausado,
     diaLeveHoje: (await diaLeveHoje()) !== null,
     checkins,
-  })
+  }).filter((p) => !cobertos.get(dataLocalISO(p.quando))?.has(p.tipo))
   if (planejados.length === 0) return
 
   const m = mensagensAtuais()
