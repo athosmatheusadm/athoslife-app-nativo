@@ -6867,3 +6867,22 @@ APK novo.
 - Rajada: 6 mensagens em ~5 s dão 429 `rate_limited` (proteção ok).
 
 **Pendências:** deploy da `ai-proxy` (precisa ok do dono) + `node scripts/smoke-life.mjs`; passar as mudanças do site para a fonte no Higgsfield; domínio próprio na Vercel; aplicar a migração de cores com o APK novo.
+
+## 2026-12-04 — ai-proxy no ar: treino repetido, desabafo e alerta de saúde (ok do dono)
+
+**Mudou (`supabase/functions/ai-proxy/index.ts`, só regras do Life):**
+- Desabafo: "tô pra baixo", "faz semanas que tô mal", "nada dá certo" é escutar — acolher + UMA pergunta aberta. Na 1ª resposta sem telefone, sem mandar pra profissional, sem perguntar se vai se machucar (dono: isso é frio e mostra ineficiência).
+- QUANDO É GRAVE: pergunta de segurança só com sinal (morrer, não acordar, sumir de vez, se machucar, ser um peso, sem saída) ou quando a conversa vira desesperança clara.
+- Aviso por palavra sensível: escuta primeiro se pode ser jeito de falar ("não aguento mais esse trabalho").
+- Novo ALERTA DE SAÚDE: avisa uma vez; volta no máximo mais uma, só se ela falar do sintoma ou quiser fazer esforço. Telefone de crise também não se repete em outro assunto.
+- Mais o `pedeTreinoAgora` de ontem (treino rápido não repete).
+
+**Deploy:** ai-proxy publicada 04/12 com autorização do dono. `smoke-life.mjs` OK (6,0 s e 4,4 s).
+
+**Validado de verdade:**
+- Treino de perna → "dormi 4h": não repete o treino.
+- Dor no peito: aviso 1x; nada de 192 no lembrete, no jantar e no "valeu cara"; volta só em "posso correr amanhã?".
+- Conta qa.dono (histórico limpo): "tô pra baixo faz semanas" → acolhe e pergunta o que pesa; "é o trabalho" → segue a conversa. "Seria melhor não acordar mais" → pergunta de segurança + 188/192.
+- Na conta qa.claude, o desabafo ainda perguntou de segurança: o histórico dela tem a mesma frase respondida assim ontem (o modelo copia). Conta nova/limpa se comporta certo.
+
+**Pendências:** passar as mudanças do site para a fonte do Higgsfield; domínio próprio; migração de cores com o APK novo.
