@@ -6902,3 +6902,12 @@ APK novo.
 **Validado:** typecheck + build; medição Dieta→Treinos→Hábitos→Dieta→Treinos: esqueleto some em 1,2 s / 0,4 s / 1,3 s / 0,2 s (antes 5–8 s). Prints: chef na Dieta, faixa/kettlebell no Treino, normal em Hábitos; Scanner sem o Life fixo; tocar no Life abre o chat; 1 iframe só.
 
 **Pendências:** dono testar no APK (velocidade e o chef no scanner); o Life grande do topo da Home (1º acesso do dia) ainda é destruído ao sair da Home (1x por dia).
+
+### 2026-12-04 (noite, 2) — Treino sem "Dia livre" (mesma branch)
+
+Dono: "Dia livre por aqui" incomodava — quem acabou de assinar não tem dia livre, quer que o Life monte o treino; e pediu algo bonito, "igual aplicativo grande", nada de "sem treino montado".
+- Sem ficha nenhuma: cartão-convite "Monte seu treino com o Life" (degradê da marca, 3 chips: seus dias / casa ou academia / seu objetivo, botão "Montar meu treino" que abre o chat do Life no Treino, que já oferece "Montar modelo de treino").
+- Ficha existe e o dia tem treino no outro local: "O treino desse dia é em casa/na academia" + botão pra trocar.
+- Senão: "Dia de descanso no seu cronograma".
+- `treinoPlanoRepository.diasPorLocal()`; textos nos 6 idiomas (vazioTitulo/vazioTexto saíram).
+- Validado: typecheck + build; prints com a conta qa.dono (descanso) e com a ficha vazia simulada (convite → chat abre em "Montar modelo de treino").

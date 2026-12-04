@@ -84,6 +84,13 @@ export const treinoPlanoRepository = {
       .map((r) => paraDominio(r, trad))
   },
 
+  /** Dias com exercício em cada local — a tela de Treino diferencia "sem ficha", "treino no outro local" e "descanso". */
+  async diasPorLocal(): Promise<Record<LocalTreino, Set<DiaSemana>>> {
+    const mapa: Record<LocalTreino, Set<DiaSemana>> = { casa: new Set(), academia: new Set() }
+    for (const r of await fichaInteira()) mapa[r.local]?.add(r.dia_semana)
+    return mapa
+  },
+
   /** Dias da semana que têm pelo menos um exercício na ficha (qualquer local) — lembrete de treino. */
   async diasComExercicio(): Promise<Set<DiaSemana>> {
     return new Set((await fichaInteira()).map((r) => r.dia_semana))

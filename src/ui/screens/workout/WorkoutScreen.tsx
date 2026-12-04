@@ -20,7 +20,7 @@ import { ExerciseCard } from './ExerciseCard'
 import { AddExercisePanel } from './AddExercisePanel'
 import { TreinoEmAndamento } from './TreinoEmAndamento'
 import { LifeFlutuante } from '@ui/components/life/LifeFlutuante'
-import { aoAplicarPlano, localDoUltimoPlano } from '@app/eventosLife'
+import { aoAplicarPlano, localDoUltimoPlano, pedirAbrirLife } from '@app/eventosLife'
 import { FimDoPremium } from '@ui/components/FimDoPremium'
 import { useFecharNoVoltar } from '@app/voltarAndroid'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -44,6 +44,9 @@ export function WorkoutScreen() {
   const [local, setLocal] = useState<LocalTreino>(() => localDoUltimoPlano() ?? 'academia')
   const [dia, setDia] = useState<DiaSemana>(diaSemanaHoje())
   const [itens, setItens] = useState<ExercicioPlano[]>([])
+  // Dias com exercício em cada local: o vazio diz se falta montar o treino, se o
+  // de hoje é no outro local ou se é descanso (antes era sempre "Dia livre").
+  const [semana, setSemana] = useState<Record<LocalTreino, Set<DiaSemana>> | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erroCarga, setErroCarga] = useState(false)
   const [expandidoId, setExpandidoId] = useState<string | null>(null)
@@ -71,6 +74,10 @@ export function WorkoutScreen() {
     let ativo = true
     setCarregando(true)
     setErroCarga(false)
+    void treinoPlanoRepository
+      .diasPorLocal()
+      .then((m) => ativo && setSemana(m))
+      .catch(() => ativo && setSemana(null))
     void treinoPlanoRepository
       .doDia(local, dia)
       .then((lista) => ativo && setItens(lista))
@@ -293,10 +300,12 @@ export function WorkoutScreen() {
             </button>
           </div>
         ) : itens.length === 0 ? (
-          <div className="rounded-2xl border border-surface-4 bg-surface-2 p-5 text-center">
-            <p className="text-sm font-bold text-content-hi">{t.vazioTitulo}</p>
-            <p className="mt-1 text-micro text-content-low">{t.vazioTexto}</p>
-          </div>
+          <TreinoVazio
+            semana={semana}
+            local={local}
+            dia={dia}
+            onTrocarLocal={setLocal}
+          />
         ) : (
           itens.map((item) => (
             <ExerciseCard
@@ -329,5 +338,68 @@ export function WorkoutScreen() {
       {/* O Life do Treino: sabe de tudo, mas puxa pro treino. */}
       <LifeFlutuante humor="treino" foco="treino" />
     </main>
+  )
+}
+
+/**
+ * Sem exercício no dia escolhido (04/12, dono): "Dia livre" não servia pra
+ * quem acabou de assinar e ainda não tem treino — essa pessoa quer que o Life
+ * monte o cronograma. Três casos: sem ficha nenhuma (botão abre o chat do
+ * Life, que já oferece "Montar treino"), treino do dia no outro local, e
+ * descanso de verdade.
+ */
+function TreinoVazio(props: {
+  semana: Record<LocalTreino, Set<DiaSemana>> | null
+  local: LocalTreino
+  dia: DiaSemana
+  onTrocarLocal: (l: LocalTreino) => void
+}) {
+  const { m } = useI18n()
+  const t = m.treino
+  const outro: LocalTreino = props.local === 'casa' ? 'academia' : 'casa'
+  const semFicha = props.semana !== null && props.semana.casa.size === 0 && props.semana.academia.size === 0
+  const noOutro = props.semana?.[outro].has(props.dia) ?? false
+
+  if (semFicha) {
+    // Convite (dono, 04/12): "monte seu treino", com cara de app grande — não "falta treino".
+    // Sem imagem do Life aqui: o Life da aba já fica logo abaixo.
+    return (
+      <section className="relative overflow-hidden rounded-card border border-brand/20 bg-gradient-to-br from-brand/15 via-surface-2 to-surface-1 p-5">
+        <div className="relative">
+          <h3 className="text-lg font-extrabold leading-tight text-content-hi">{t.semPlanoTitulo}</h3>
+          <p className="mt-1.5 text-sm text-content-mid">{t.semPlanoTexto}</p>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {t.semPlanoItens.map((item) => (
+              <li key={item} className="rounded-pill border border-brand/25 bg-surface-1/70 px-2.5 py-1 text-micro font-semibold text-content-hi">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <button
+          type="button"
+          onClick={() => pedirAbrirLife()}
+          className="relative mt-5 min-h-12 w-full rounded-pill bg-brand text-sm font-bold text-brand-ink active:scale-[0.98]"
+        >
+          {t.semPlanoBotao}
+        </button>
+      </section>
+    )
+  }
+
+  return (
+    <div className="rounded-2xl border border-surface-4 bg-surface-2 p-5 text-center">
+      <p className="text-sm font-bold text-content-hi">{noOutro ? t.outroLocalTitulo[outro] : t.descansoTitulo}</p>
+      {!noOutro && <p className="mt-1 text-micro text-content-low">{t.descansoTexto}</p>}
+      {noOutro && (
+        <button
+          type="button"
+          onClick={() => props.onTrocarLocal(outro)}
+          className="mt-4 min-h-12 rounded-xl bg-brand px-5 text-sm font-bold text-brand-ink active:opacity-90"
+        >
+          {t.outroLocalBotao[outro]}
+        </button>
+      )}
+    </div>
   )
 }
