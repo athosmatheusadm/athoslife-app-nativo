@@ -49,7 +49,7 @@ import {
   type DiaSemana, type ExercicioCatalogo, type Local, type SerieDetalhe,
 } from './treino.ts'
 import {
-  ajustarItem, escolherTreinoRapido, lerAjustes, lerParte, listar, nomeParte, RAPIDO_GRATIS_DIAS, TXT_PARTE,
+  ajustarItem, escolherTreinoRapido, lerAjustes, lerParte, listar, pedeTreinoAgora, nomeParte, RAPIDO_GRATIS_DIAS, TXT_PARTE,
   type ExercicioDoGrupo, type ItemRapido, type Nivel,
 } from './treinoRapido.ts'
 import { lerComandoAgua, pedeDesfazer, TXT_RAPIDO } from './rapido.ts'
@@ -1584,6 +1584,17 @@ async function handleChatBase(sb: Sb, userId: string, corpo: Record<string, unkn
     if (g2.ok && g2.chamadas.length) g = { ...g2, tokens: g.tokens + g2.tokens, custo: g.custo + g2.custo, uso: somarUso(g.uso, g2.uso) }
     // Nunca deixa "mandei pra conferir" sem cartão.
     else g = { ...g, texto: TXT_REGISTRO[loc.idioma].nada }
+  }
+
+  // Treino rápido sem pedido na mensagem de agora (QA 03/12: "dormi 4h" virou
+  // o treino de perna de antes, repetido): ignora a chamada e vale a conversa.
+  if (g.ok && g.chamadas[0]?.nome === 'treino_rapido' && !pedeTreinoAgora(mensagem)) {
+    const g4 = g.texto.trim()
+      ? null
+      : await chamarIA({ fixo, sistema, mensagens: conversa, maxSaida: perfil.saida, pensar }, { timeoutMs: 20_000, pularPrincipal: principalFora })
+    g = g4?.ok
+      ? { ...g4, tokens: g.tokens + g4.tokens, custo: g.custo + g4.custo, uso: somarUso(g.uso, g4.uso) }
+      : { ...g, chamadas: [] }
   }
 
   // Registro sem alimento, ou pra pedido de ideia (08/11: o Luna chamou

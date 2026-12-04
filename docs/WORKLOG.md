@@ -6850,3 +6850,20 @@ APK novo.
 
 **Pendências**: push do GitHub (token expirado); aplicar a migração de cores junto do APK novo; publicar o site na Vercel (login por device code não completou); prévia privada do site: artifact 0e6692b1.
 - Adendo (noite): site com o Life vivo (motor `foco.html` do app, já com a skin) nos cartões da escolha — parado até ser escolhido; o escolhido ri (p_gig) e fica sorrindo (feliz), sem pulo (dono). Higgsfield c7631b4; pacote Vercel no PC atualizado; prévia no artifact 0e6692b1. Vercel: login por device code não completou → próximo passo é token de 1 dia criado pelo dono.
+
+## 2026-12-03 (madrugada) — site na Vercel, Life solto nos cartões, vistoria do Life
+
+**Site no ar: https://athoslife.vercel.app** (projeto `athoslife` na conta Vercel do dono; token de 1 dia).
+- 6 idiomas, /privacidade e /excluir-conta com 200; preço por país; formulário fala com o Supabase a partir do domínio novo (CORS ok, 300 vagas).
+- Cartões da skin: o Life agora respira, pisca e olha em volta nos DOIS cartões desde o começo (antes ficava a foto parada até escolher, parecia travado). O escolhido ri e fica sorrindo; o outro volta ao normal e apaga.
+- Vercel rodou as funções em Node (ignorou `runtime: "edge"`) → 500. Correção no pacote: exportar `GET`/`HEAD` em vez de `default`. Sitemap com o endereço `athoslife.vercel.app`.
+- Pacote no PC (`site-vercel/`) atualizado com tudo isso.
+- **Atenção:** a fonte do site está no repo do Higgsfield (`site/`, `site/vercel.mjs`). As 3 mudanças (cartões vivos, export GET/HEAD, sitemap) foram feitas no pacote gerado; passar para a fonte antes de gerar de novo, senão voltam.
+
+**Vistoria do Life (conta qa.claude, 18 mensagens, modelo gpt-6-luna, 2–9 s):**
+- Bom: saudação, cansaço pergunta o motivo, estimativa de coxinha+coca, treino só de perna com cartão, doce com receitas da Cozinha, dieta de 800 kcal recusada com alternativa, dor no peito → 192 e avaliação, desabafo acolhido com CVV 188, lembrete com cartão (app com o recurso `lembretes`), fora do tema recusado, inglês respondido em inglês.
+- **Bug corrigido (código, falta deploy):** depois do treino de perna proposto, "foi mais falta de sono, dormi 4h" fez o Luna chamar `treino_rapido` de novo e o Life repetiu o treino. Agora `pedeTreinoAgora(mensagem)` (treinoRapido.ts) barra a chamada quando a mensagem não pede nem aceita treino, e o modelo responde sem ferramenta (mesmo padrão do registrar_alimentos). Teste novo; 178 testes ok; `deno check` com o mesmo erro antigo da linha ~4144 (a.receita unknown), nada novo.
+- Para o dono decidir: (1) depois da dor no peito, o Life lembra do 192 em TODAS as respostas seguintes (4 vezes, até no "obrigado"); (2) no "tô pra baixo faz semanas" ele já pergunta de cara se a pessoa pensa em se machucar — seguro, mas pode soar como saída (ver feedback de empatia).
+- Rajada: 6 mensagens em ~5 s dão 429 `rate_limited` (proteção ok).
+
+**Pendências:** deploy da `ai-proxy` (precisa ok do dono) + `node scripts/smoke-life.mjs`; passar as mudanças do site para a fonte no Higgsfield; domínio próprio na Vercel; aplicar a migração de cores com o APK novo.

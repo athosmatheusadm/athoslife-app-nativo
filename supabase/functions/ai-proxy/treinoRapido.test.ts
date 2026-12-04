@@ -1,6 +1,6 @@
 // Testes do treino de uma parte do corpo. Rodar: deno test -A supabase/functions/ai-proxy/treinoRapido.test.ts
 import { deepStrictEqual as igual, ok } from 'node:assert'
-import { escolherTreinoRapido, lerParte, listar, QTD_NORMAL, QTD_RAPIDO, TETO_SERIES, TXT_PARTE, type ExercicioDoGrupo } from './treinoRapido.ts'
+import { escolherTreinoRapido, lerParte, listar, pedeTreinoAgora, QTD_NORMAL, QTD_RAPIDO, TETO_SERIES, TXT_PARTE, type ExercicioDoGrupo } from './treinoRapido.ts'
 
 let n = 0
 const ex = (nome: string, grupo: string, extra: Partial<ExercicioDoGrupo> = {}): ExercicioDoGrupo => ({
@@ -106,3 +106,12 @@ Deno.test('a fala só tem nomes: nada de séries, repetições ou carga em núme
   igual(Object.keys(lerAjustes({ a: { series: 2 }, b: 'x' })), ['a'])
   igual(lerAjustes(null), {})
 }
+
+Deno.test('treino rápido só quando a mensagem de agora pede (QA 03/12)', () => {
+  // Não é pedido de treino: o Life conversa.
+  for (const m of ['foi mais falta de sono mesmo, dormi 4h', 'tô com vontade de doce agora', 'qual a capital da Austrália?', 'hoje foi puxado no trabalho'])
+    ok(!pedeTreinoAgora(m), m)
+  // É pedido ou aceite: segue.
+  for (const m of ['quero treinar só perna hoje, monta pra mim', 'perna', 'faz outro', 'outra opção', 'sim, pode', 'bora', 'make me a quick arm workout', 'haz una rutina de pecho', 'une séance pour les jambes', 'आज पैरों का वर्कआउट'])
+    ok(pedeTreinoAgora(m), m)
+})

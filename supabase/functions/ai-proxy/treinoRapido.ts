@@ -46,6 +46,20 @@ export function lerParte(v: unknown): ParteCorpo | null {
   return null
 }
 
+/**
+ * A mensagem de AGORA pede (ou aceita) um treino? (QA 03/12: ela respondeu
+ * "foi mais falta de sono, dormi 4h" e o Luna montou de novo o treino de perna
+ * da fala anterior.) Na dúvida, true: só barra quando não há palavra de treino,
+ * de parte do corpo nem de aceite. Outro alfabeto (hindi): não adivinha, true.
+ */
+export function pedeTreinoAgora(msg: string): boolean {
+  if (/[^\u0000-ɏ\s\p{P}\p{S}\p{Emoji}]/u.test(msg)) return true
+  const t = sem(msg)
+  if (!t) return true
+  if (lerParte(t)) return true
+  return /\b(trein\w*|exercic\w*|ejercic\w*|exercis\w*|workout|train\w*|entren\w*|entrain\w*|seance|malh\w*|academia|gym|ficha|rutina|outr[ao]s?|otr[ao]s?|other|another|autre|mont\w*|faz|faca|haz|make|sim|pode|bora|manda|quero|ok|okay|yes|si|oui|claro|fechou|beleza|isso|vamos|dale|sure|please|favor|rapid\w*|quick|curto|corto|court)\b/.test(t)
+}
+
 function ehDaParte(e: ExercicioDoGrupo, parte: ParteCorpo): boolean {
   const rosca = sem(e.nome).includes('rosca')
   if (parte === 'biceps') return e.grupo_muscular === 'bracos' && rosca
