@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { aoPedirAbrirLife } from '@app/eventosLife'
 import type { FocoLife } from '@data/ai/aiProxy'
 import { LifeMascote, type HumorLife } from '@ui/components/LifeMascote'
@@ -25,16 +25,68 @@ import { LifeChatSheet } from './LifeChatSheet'
  * (não a caixa transparente da imagem) abre o chat, e enquanto a pessoa
  * rola ele fica translúcido e deixa o toque passar — continua à vista.
  */
-export function LifeFlutuante(props: {
+export interface PropsLifeDaTela {
   humor: HumorLife
   foco: FocoLife
-  corBrilho?: string
-  aparecerDepoisDe?: number
+  corBrilho?: string | undefined
+  aparecerDepoisDe?: number | undefined
   /** Hábitos: o Life fica roxo dos pés pra cima conforme o nível (0–100). */
-  nivelHabitos?: number
+  nivelHabitos?: number | undefined
   /** Home: cada aumento toca a animação dourada da conquista. */
-  celebrar?: number
-}) {
+  celebrar?: number | undefined
+}
+
+// ---- Um Life só nas abas (04/12) ----
+// Antes cada aba montava o próprio Life animado (WebGL) e destruía o da aba
+// anterior: trocar de aba travava o app por segundos (Dieta/Treinos
+// "demorando" mesmo no Wi-Fi). Agora a aba só diz qual Life quer e o
+// LifeFlutuanteFixo, que mora no AppShell, troca a versão sem recarregar.
+let atual: { dono: object; props: PropsLifeDaTela } | null = null
+const ouvintes = new Set<() => void>()
+const avisarTodos = () => ouvintes.forEach((f) => f())
+function ouvir(f: () => void) {
+  ouvintes.add(f)
+  return () => ouvintes.delete(f)
+}
+const ler = () => atual
+
+/**
+ * O Life da tela: vai no fim do conteúdo da aba (deixa o espaço pra ele não
+ * tapar o fim da página) e diz ao Life fixo qual versão mostrar.
+ */
+export function LifeFlutuante(props: PropsLifeDaTela) {
+  const dono = useRef({}).current
+  const { humor, foco, corBrilho, aparecerDepoisDe, nivelHabitos, celebrar } = props
+  useEffect(() => {
+    atual = { dono, props: { humor, foco, corBrilho, aparecerDepoisDe, nivelHabitos, celebrar } }
+    avisarTodos()
+  }, [dono, humor, foco, corBrilho, aparecerDepoisDe, nivelHabitos, celebrar])
+  useEffect(
+    () => () => {
+      // Espera a próxima aba se registrar: sem isso o Life sumiria e voltaria a cada troca.
+      window.setTimeout(() => {
+        if (atual?.dono === dono) {
+          atual = null
+          avisarTodos()
+        }
+      }, 0)
+    },
+    [dono],
+  )
+  return <div className="h-28" aria-hidden="true" />
+}
+
+/** O Life fixo das abas (AppShell): fica montado e só some nas abas sem Life (Scanner). */
+export function LifeFlutuanteFixo() {
+  const registro = useSyncExternalStore(ouvir, ler)
+  const ultimo = useRef<PropsLifeDaTela | null>(null)
+  if (registro) ultimo.current = registro.props
+  const props = ultimo.current
+  if (!props) return null
+  return <LifeFlutuanteVivo {...props} naTela={registro !== null} />
+}
+
+function LifeFlutuanteVivo(props: PropsLifeDaTela & { naTela: boolean }) {
   const { m } = useI18n()
   const { profile } = useSession()
   const [aberto, setAberto] = useState(false)
@@ -42,21 +94,25 @@ export function LifeFlutuante(props: {
   const visivel = useRolouAlem(props.aparecerDepoisDe ?? 0)
   const rolando = useRolando()
 
+  const naTela = useRef(props.naTela)
+  naTela.current = props.naTela
   useEffect(
     () =>
       aoPedirAbrirLife((texto) => {
+        if (!naTela.current) return
         setRascunho(texto)
         setAberto(true)
       }),
     [],
   )
+  // Trocou de aba: o chat aberto era da aba anterior.
+  useEffect(() => setAberto(false), [props.foco])
 
   return (
     <>
-      <div className="h-28" aria-hidden="true" />
       <div
         className={`pointer-events-none fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-2 z-20 transition-[transform,opacity] duration-300 ${
-          visivel ? 'translate-x-0' : '-translate-x-[130%]'
+          visivel && props.naTela ? 'translate-x-0' : '-translate-x-[130%]'
         } ${rolando ? 'opacity-40' : 'opacity-100'}`}
       >
         {props.corBrilho && (

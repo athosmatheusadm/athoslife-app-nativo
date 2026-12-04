@@ -138,7 +138,7 @@ export function InlineFoodSearch(props: {
           <p className="text-micro text-content-low">{t.nada}</p>
           {estimando && (
             <div className="mt-3 flex justify-center">
-              <LifeCozinhando className="h-28" />
+              <LifeCozinhando className="h-36" />
             </div>
           )}
           {pedirPlano ? (

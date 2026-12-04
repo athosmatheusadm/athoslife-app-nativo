@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { BottomNav } from '@ui/components/BottomNav'
+import { LifeFlutuanteFixo } from '@ui/components/life/LifeFlutuante'
 import { CelebracaoConquistas } from './CelebracaoConquistas'
 
 /**
@@ -11,6 +12,8 @@ export function AppShell() {
   return (
     <div className="relative min-h-full">
       <Outlet />
+      {/* Um Life só pras abas: trocar de aba não recria o Life animado (04/12). */}
+      <LifeFlutuanteFixo />
       <BottomNav />
       <CelebracaoConquistas />
     </div>

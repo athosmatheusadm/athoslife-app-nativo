@@ -126,14 +126,34 @@ function LifeVivo(props: {
 
   // A URL só leva a configuração inicial; trocas depois vão por mensagem
   // (sem recarregar o Life a cada mudança de humor/nível).
-  const [src] = useState(() => {
+  // Monta o Life animado só depois que a tela carregou (04/12): o WebGL do
+  // iframe roda na mesma linha do app e, montado junto com a tela, segurava
+  // os pedidos ao servidor por segundos (Dieta/Treinos "demorando" mesmo no
+  // Wi-Fi). Enquanto isso fica a imagem parada, que é o mesmo Life.
+  const [montar, setMontar] = useState(false)
+  useEffect(() => {
+    let idle: number | undefined
+    const timer = window.setTimeout(() => {
+      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(() => setMontar(true), { timeout: 1500 })
+      else setMontar(true)
+    }, 600)
+    return () => {
+      window.clearTimeout(timer)
+      if (idle !== undefined) window.cancelIdleCallback(idle)
+    }
+  }, [])
+
+  // A URL é montada na hora de criar o iframe, com o estado de agora (o que
+  // mudou durante a espera já vai junto).
+  const src = useRef<string | null>(null)
+  if (montar && src.current === null) {
     const q = new URLSearchParams({ v: props.versao })
     if (props.nivelHabitos !== undefined) q.set('hab', String(Math.round(props.nivelHabitos)))
     if (props.expressao) q.set('ex', props.expressao)
     if (props.cor) q.set('cor', props.cor)
     if (props.acessorio) q.set('ac', props.acessorio)
-    return `/life/vivo/foco.html?${q}`
-  })
+    src.current = `/life/vivo/foco.html?${q}`
+  }
 
   const enviar = (msg: Record<string, unknown>) => quadro.current?.contentWindow?.postMessage({ lifeVivo: msg.tipo, ...msg }, '*')
 
@@ -202,10 +222,10 @@ function LifeVivo(props: {
           mostrarParado ? 'opacity-100' : 'opacity-0'
         }`}
       />
-      {!falhou && (
+      {!falhou && montar && (
         <iframe
           ref={quadro}
-          src={src}
+          src={src.current ?? undefined}
           title=""
           aria-hidden="true"
           tabIndex={-1}

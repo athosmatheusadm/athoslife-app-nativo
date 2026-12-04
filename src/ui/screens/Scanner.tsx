@@ -399,7 +399,7 @@ export function Scanner() {
           />
           {estimando && (
             <div className="mt-3 flex justify-center">
-              <LifeCozinhando className="h-32" />
+              <LifeCozinhando className="h-40" />
             </div>
           )}
           {pedirPlano ? (
@@ -518,7 +518,7 @@ export function Scanner() {
           {foto && (
             <img src={foto.dataUrl} alt="" className="mb-4 h-36 w-36 rounded-3xl object-cover opacity-80" />
           )}
-          <LifeCozinhando className="h-40" />
+          <LifeCozinhando className="h-48" />
           <p className="mt-4 font-semibold text-content-hi" role="status">
             {origem === 'codigo' ? t.buscandoProduto : t.olhando}
           </p>

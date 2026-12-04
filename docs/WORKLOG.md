@@ -6886,3 +6886,19 @@ APK novo.
 - Na conta qa.claude, o desabafo ainda perguntou de segurança: o histórico dela tem a mesma frase respondida assim ontem (o modelo copia). Conta nova/limpa se comporta certo.
 
 **Pendências:** passar as mudanças do site para a fonte do Higgsfield; domínio próprio; migração de cores com o APK novo.
+
+## 2026-12-04 (noite) — telas lentas e Life do scanner (branch `velocidade-telas`, sobre `cores-lista`)
+
+**Queixa do dono:** Dieta/Treinos demoram a carregar mesmo no Wi-Fi (cartões vazios piscando); no scanner o Life fica num quadrado preto ("feio, mal acabado").
+
+**Causa (medida, app rodando no Chromium com a conta qa.dono):** banco e rede estão rápidos (consultas em ms, ~0,1 s por pedido). O que travava era o Life animado (WebGL num iframe, mesma linha do app): cada aba montava o seu e destruía o da aba anterior. No perfil: `removeChild` do iframe antigo 4,7–6 s + `texImage2D` 1,1 s, e só depois a tela pedia os dados. Sem o Life: 0,3–1 s. (Chromium sem GPU exagera o tempo; no celular é menor, mas o mesmo trabalho acontecia a cada troca de aba.)
+
+**Mudanças:**
+- `LifeFlutuante`: um Life só pras abas. A aba só registra qual Life quer (humor/foco/nível/brilho) e deixa o espaço no fim; o `LifeFlutuanteFixo` mora no `AppShell`, fica montado e troca a versão por mensagem (sem recarregar). Some (desliza pra fora) no Scanner; o chat fecha ao trocar de aba; "pedir pra abrir o Life" só vale com ele na tela.
+- `LifeMascote`/`LifeVivo`: o iframe é criado 600 ms depois (+ ocioso), com a URL montada na hora; enquanto isso fica a imagem parada.
+- `foco.html`: depois do "pronto" pré-carregava as texturas de TODAS as versões e poses (~3 MB); agora só as da versão em uso (as outras carregam quando pedidas — `ensure` já fazia isso). Mesmo ajuste no `foco.html` do site. `gerar_life_vivo.py` não tem esse encaixe (o foco.html já foi editado à mão antes): se regerar, refazer.
+- `LifeCozinhando` (scanner, estimativa, busca): sai o vídeo de fundo preto, entra o Life chef animado sem fundo; tamanhos h-40/h-48/h-36.
+
+**Validado:** typecheck + build; medição Dieta→Treinos→Hábitos→Dieta→Treinos: esqueleto some em 1,2 s / 0,4 s / 1,3 s / 0,2 s (antes 5–8 s). Prints: chef na Dieta, faixa/kettlebell no Treino, normal em Hábitos; Scanner sem o Life fixo; tocar no Life abre o chat; 1 iframe só.
+
+**Pendências:** dono testar no APK (velocidade e o chef no scanner); o Life grande do topo da Home (1º acesso do dia) ainda é destruído ao sair da Home (1x por dia).

@@ -1120,7 +1120,7 @@ void main(){
   Promise.all([loadTex(GREEN,0).then(x=>TX.verde=x),loadTex(PURPLE,1).then(x=>TX.roxo=x),...Object.values(SMILES).flatMap(s=>[loadTex(s.g,2).then(x=>s.tg=x),loadTex(s.p,3).then(x=>s.tp=x)])]).then(()=>{resize();window.__lifeVivoPronto=true;
     // acessórios, pele rosa, pose e as outras versões carregam depois, sem segurar o Life
     loadTex(SKINS.aureola.src,5).then(x=>SKINS.aureola.tex=x).catch(()=>{}).then(()=>{window.__lifeAcPronto=true});
-    setTimeout(()=>{[VBY.medalha,...VERS.slice(1).filter(v=>!v.medal),...Object.values(POSES)].reduce((p,v)=>p.then(()=>ensure(v)),Promise.resolve())},1200);
+    setTimeout(()=>{const v=S.want||VERS[0];[...(v===VERS[0]?[VBY.medalha]:[]),...posesOf(v)].reduce((p,x)=>p.then(()=>ensure(x)),Promise.resolve())},1200);
     if(reduce){draw(performance.now());setInterval(()=>draw(performance.now()),120)} else requestAnimationFrame(loop);
   }).catch(()=>fallbackStatic());
 
